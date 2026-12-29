@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="mr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Village Profile, Wards &amp; Members • गाव व प्रभाग माहिती — ग्रामपंचायत कटाई</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="912c0633ca9da94f===../../design-systems/katai/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5B957',
+        'on-accent': '#12345A',
+        'accent-container': '#FFEFD4',
+        'on-accent-container': '#402D00',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#12345A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EBF1FF',
+        'light-on-primary-container': '#0E3157',
+        'light-secondary': '#245C89',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8F1FF',
+        'light-on-secondary-container': '#054A76',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#EEF2F7',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#D5DEE9',
+        'light-on-surface': '#0B1C30',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'dark-primary': '#AAC8F6',
+        'dark-on-primary': '#0E3157',
+        'dark-primary-container': '#12345A',
+        'dark-on-primary-container': '#D4E3FF',
+        'dark-secondary': '#99CBFE',
+        'dark-on-secondary': '#003354',
+        'dark-secondary-container': '#245C89',
+        'dark-on-secondary-container': '#E8F1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#0B1C30',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#213145',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#EBF1FF',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#38485D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'headline': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'title': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'body': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'label': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Utility Bar -->
+    <div class="bg-light-primary text-light-on-primary border-b border-light-secondary">
+      <div class="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">location_on</span>
+          <span class="font-label text-label-sm">
+            <span data-lang="mr">कटाई, तालुका भिवंडी, जिल्हा ठाणे, महाराष्ट्र</span>
+            <span data-lang="en">Katai, Taluka Bhiwandi, District Thane, Maharashtra</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center rounded-full bg-light-secondary p-0.5" role="group" aria-label="Language Switcher">
+            <button type="button" data-set-lang="both" class="lang-btn px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm transition-colors duration-state-change">EN + MR</button>
+            <button type="button" data-set-lang="mr" class="lang-btn px-2.5 py-0.5 rounded-full text-light-on-secondary font-label text-label-sm transition-colors duration-state-change">मराठी</button>
+            <button type="button" data-set-lang="en" class="lang-btn px-2.5 py-0.5 rounded-full text-light-on-secondary font-label text-label-sm transition-colors duration-state-change">English</button>
+          </div>
+          <a href="../katai-admin-dashboard/KataiAdminDashboard.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-DEFAULT bg-accent text-on-accent font-label text-label-sm hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin CMS</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Primary Header & Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant shadow-sm">
+      <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-6">
+        <a href="../katai-home-desktop/KataiHomeDesktop.html" class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-DEFAULT bg-light-primary text-accent flex items-center justify-center border-2 border-accent">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">account_balance</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-lg text-light-primary leading-tight">ग्रामपंचायत कटाई</p>
+            <p class="font-label text-label-md text-light-secondary">Katai Gram Panchayat • Official Portal</p>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="flex items-center gap-1">
+          <a href="../katai-home-desktop/KataiHomeDesktop.html" class="px-3.5 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change">Home • मुख्यपृष्ठ</a>
+          <a href="KataiProfileWards.html" class="px-3.5 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">Village &amp; Wards • गाव व प्रभाग</a>
+          <a href="../katai-citizen-services/KataiCitizenServices.html" class="px-3.5 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change">Services &amp; RTI • नागरी सेवा</a>
+          <a href="../katai-home-desktop/KataiHomeDesktop.html#works-finance" class="px-3.5 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change">Works &amp; Finance • कामे व निधी</a>
+          <a href="../katai-home-desktop/KataiHomeDesktop.html#notices-sabha" class="px-3.5 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change">Notices • सूचना</a>
+          <a href="#contact-footer" class="px-3.5 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change">Contact • संपर्क</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
+
+      <!-- Page Banner -->
+      <section class="bg-light-primary text-light-on-primary rounded-lg p-6 flex items-center justify-between gap-6">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm">Editable Official Records • अधिकृत नोंदीप्रमाणे</span>
+          <h1 class="font-headline text-headline-lg text-light-on-primary mt-2">Village Profile, Wards, Members &amp; Employees</h1>
+          <p class="font-body text-body-md text-light-primary-container mt-1">
+            ग्रामप्रोफाईल, लोकसंख्या, प्रभाग रचना, निर्वाचित सदस्य व कर्मचारी माहिती (सर्व आकडेवारी Admin CMS द्वारे संपादित करण्यायोग्य).
+          </p>
+        </div>
+        <div class="w-72">
+          <input id="profile-search" type="search" placeholder="Search ward, member or employee..." class="w-full px-3.5 py-2 rounded-DEFAULT border border-light-secondary bg-light-surface text-light-on-surface font-body text-body-md">
+        </div>
+      </section>
+
+      <!-- Section Tabs -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3" role="tablist">
+        <button type="button" role="tab" data-tab="profile" class="tab-btn px-4 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">About &amp; Population • गाव व लोकसंख्या</button>
+        <button type="button" role="tab" data-tab="wards" class="tab-btn px-4 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-md">Ward Directory • प्रभाग माहिती</button>
+        <button type="button" role="tab" data-tab="members" class="tab-btn px-4 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-md">Elected Members • सदस्य</button>
+        <button type="button" role="tab" data-tab="employees" class="tab-btn px-4 py-2 rounded-DEFAULT bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-md">Employees • कर्मचारी</button>
+      </div>
+
+      <!-- Tab 1: About & Population Profile -->
+      <section id="panel-profile" class="tab-panel flex flex-col gap-6">
+        <div class="grid grid-cols-4 gap-4">
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Total Population • एकूण लोकसंख्या</p>
+            <p class="font-headline text-title-lg text-light-primary mt-1">[Editable • जनगणना नोंदीप्रमाणे]</p>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Male / Female • पुरुष / स्त्री</p>
+            <p class="font-headline text-title-lg text-light-primary mt-1">[Male: —] / [Female: —]</p>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Total Households • एकूण कुटुंबे</p>
+            <p class="font-headline text-title-lg text-light-primary mt-1">[Editable • घरकुल नोंदीप्रमाणे]</p>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Total Area &amp; Boundaries • क्षेत्रफळ</p>
+            <p class="font-headline text-title-lg text-light-primary mt-1">[Editable • हेक्टर / सीमा]</p>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6">
+          <div class="col-span-7 bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm text-light-primary">Village History &amp; Geography • गावाचा इतिहास व भूगोल</h2>
+            <p class="font-body text-body-md text-light-on-surface leading-relaxed">
+              [Editable Placeholder — कटाई गावाची स्थापना, भौगोलिक सीमा (पूर्व, पश्चिम, उत्तर, दक्षिण), ग्रामपंचायत स्थापना वर्ष आणि ऐतिहासिक पार्श्वभूमी Admin CMS मधून अद्ययावत करा.]
+            </p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="p-3 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant">
+                <p class="font-label text-label-sm text-light-secondary">Establishment Date • स्थापना दिनांक</p>
+                <p class="font-title text-title-md text-light-on-surface mt-1">[DD/MM/YYYY Placeholder]</p>
+              </div>
+              <div class="p-3 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant">
+                <p class="font-label text-label-sm text-light-secondary">Pin Code &amp; LGD Code</p>
+                <p class="font-mono text-mono-md text-light-on-surface mt-1">[PIN / LGD Placeholder]</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-5 bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm text-light-primary">Category Breakdown • प्रवर्गनिहाय लोकसंख्या</h2>
+            <div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded-DEFAULT">
+              <div class="px-4 py-2.5 flex justify-between font-body text-body-md"><span>SC • अनुसूचित जाती</span><span class="font-mono text-mono-md text-light-primary">[Editable]</span></div>
+              <div class="px-4 py-2.5 flex justify-between font-body text-body-md"><span>ST • अनुसूचित जमाती</span><span class="font-mono text-mono-md text-light-primary">[Editable]</span></div>
+              <div class="px-4 py-2.5 flex justify-between font-body text-body-md"><span>OBC / NT • इतर मागास / भटके</span><span class="font-mono text-mono-md text-light-primary">[Editable]</span></div>
+              <div class="px-4 py-2.5 flex justify-between font-body text-body-md"><span>General • सर्वसाधारण</span><span class="font-mono text-mono-md text-light-primary">[Editable]</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Ward Directory -->
+      <section id="panel-wards" hidden class="tab-panel bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="p-5 border-b border-light-outline-variant flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-light-primary">Ward-Wise Information • प्रभागनिहाय माहिती</h2>
+          <span class="px-3 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm">Editable Roster</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container border-b border-light-outline-variant">
+              <tr>
+                <th class="px-5 py-3 font-label text-label-md text-light-on-surface">Ward No. • प्रभाग क्र.</th>
+                <th class="px-5 py-3 font-label text-label-md text-light-on-surface">Ward Area • परिसर</th>
+                <th class="px-5 py-3 font-label text-label-md text-light-on-surface">Ward Member • प्रभाग सदस्य</th>
+                <th class="px-5 py-3 font-label text-label-md text-light-on-surface">Population • लोकसंख्या</th>
+                <th class="px-5 py-3 font-label text-label-md text-light-on-surface">Contact • संपर्क</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-5 py-3.5 font-mono text-mono-md text-light-primary">Ward 01 • प्रभाग ०१</td>
+                <td class="px-5 py-3.5 font-body text-body-md">[Ward 01 Area Placeholder]</td>
+                <td class="px-5 py-3.5 font-body text-body-md">[Member Name Placeholder]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Editable]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Phone Placeholder]</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-mono text-mono-md text-light-primary">Ward 02 • प्रभाग ०२</td>
+                <td class="px-5 py-3.5 font-body text-body-md">[Ward 02 Area Placeholder]</td>
+                <td class="px-5 py-3.5 font-body text-body-md">[Member Name Placeholder]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Editable]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Phone Placeholder]</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-mono text-mono-md text-light-primary">Ward 03 • प्रभाग ०३</td>
+                <td class="px-5 py-3.5 font-body text-body-md">[Ward 03 Area Placeholder]</td>
+                <td class="px-5 py-3.5 font-body text-body-md">[Member Name Placeholder]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Editable]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Phone Placeholder]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 3: Elected Members -->
+      <section id="panel-members" hidden class="tab-panel grid grid-cols-3 gap-4">
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex items-center gap-4">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrALq0TzTDSKbwGprQ2IwIICGKy3qSwcYF_b8P_M0fB-BHLp_bvFP8WOnahzMztAPYV46lQxfsMWgwHsyn2AlF_rn1ovgyGJJ4fEWlJERzovmFo_KvpFVfNbyMJL4XUMYHj-n9JrSFwn3-THZbjLxnvOUe3fMuhxS4EPulgypOCBIly-wHhSFxWlcEt7jmEAr_EbiOR8qXL7T2icViVakSlIa7RJdF1XpPfHTU_iS92oiOP76zxJPTWnzVTQ4g" alt="Sarpanch Portrait Placeholder" class="w-16 h-16 rounded-md object-cover border border-light-outline-variant" data-stitch-original-src="9555ae5c9e6ba9b7===../../images/sarpanch_portrait.jpg">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm">Sarpanch • सरपंच</span>
+            <p class="font-title text-title-md text-light-on-surface mt-1">[Sarpanch Name Placeholder]</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Contact: [Editable]</p>
+          </div>
+        </article>
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex items-center gap-4">
+          <div class="w-16 h-16 rounded-md bg-light-surface-container flex items-center justify-center text-light-primary border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">person</span>
+          </div>
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Deputy Sarpanch • उपसरपंच</span>
+            <p class="font-title text-title-md text-light-on-surface mt-1">[Deputy Sarpanch Placeholder]</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Ward: [Editable] • Contact: [Editable]</p>
+          </div>
+        </article>
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex items-center gap-4">
+          <div class="w-16 h-16 rounded-md bg-light-surface-container flex items-center justify-center text-light-primary border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">person</span>
+          </div>
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm">Member • सदस्य</span>
+            <p class="font-title text-title-md text-light-on-surface mt-1">[Member Name Placeholder]</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant">Ward: [Editable] • Contact: [Editable]</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Tab 4: Employees -->
+      <section id="panel-employees" hidden class="tab-panel bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <div class="p-5 border-b border-light-outline-variant">
+          <h2 class="font-headline text-headline-sm text-light-primary">Gram Panchayat Employees • ग्रामपंचायत कर्मचारी वृंद</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container border-b border-light-outline-variant">
+              <tr>
+                <th class="px-5 py-3 font-label text-label-md">Full Name • नाव</th>
+                <th class="px-5 py-3 font-label text-label-md">Designation • पदनाम</th>
+                <th class="px-5 py-3 font-label text-label-md">Mobile • मोबाईल</th>
+                <th class="px-5 py-3 font-label text-label-md">Email • ईमेल</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-5 py-3.5 font-body text-body-md">[Officer Name Placeholder]</td>
+                <td class="px-5 py-3.5 font-body text-body-md">Gramsevak • ग्रामसेवक</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Mobile Placeholder]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Email Placeholder]</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-body text-body-md">[Clerk Name Placeholder]</td>
+                <td class="px-5 py-3.5 font-body text-body-md">Tax &amp; Record Clerk • कर व नोंदणी लिपिक</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Mobile Placeholder]</td>
+                <td class="px-5 py-3.5 font-mono text-mono-md">[Email Placeholder]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Complete Footer -->
+    <footer id="contact-footer" class="bg-light-primary text-light-on-primary border-t-4 border-accent">
+      <div class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-12 gap-8">
+        <div class="col-span-5 flex flex-col gap-3">
+          <p class="font-headline text-title-lg text-accent">ग्रामपंचायत कटाई • Katai Gram Panchayat</p>
+          <p class="font-body text-body-md text-light-primary-container">Katai, Taluka Bhiwandi, District Thane, Maharashtra, India.</p>
+          <p class="font-label text-label-sm text-light-primary-container">Email: [Editable Official Email] • Phone: [Editable Office Phone]</p>
+        </div>
+        <div class="col-span-3 flex flex-col gap-2">
+          <p class="font-label text-label-lg text-accent">Quick Links • दुवे</p>
+          <a href="../katai-home-desktop/KataiHomeDesktop.html" class="font-body text-body-md text-light-primary-container hover:underline">Homepage</a>
+          <a href="../katai-citizen-services/KataiCitizenServices.html" class="font-body text-body-md text-light-primary-container hover:underline">Citizen Services &amp; RTI</a>
+          <a href="../katai-admin-dashboard/KataiAdminDashboard.html" class="font-body text-body-md text-light-primary-container hover:underline">Admin CMS Login</a>
+        </div>
+        <div class="col-span-4 flex flex-col gap-2">
+          <p class="font-label text-label-lg text-accent">Governance Notice</p>
+          <p class="font-body text-body-md text-light-primary-container">Official figures, member rosters, and financial records are editable placeholders maintained by authorized Katai Gram Panchayat CMS administrators.</p>
+        </div>
+      </div>
+      <div class="border-t border-light-secondary">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between font-label text-label-sm text-light-primary-container">
+          <span>© 2026 Katai Gram Panchayat, Taluka Bhiwandi, District Thane.</span>
+          <span>Bilingual Portal (मराठी + English)</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+  <script>
+    (function () {
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          panels.forEach(p => { p.hidden = (p.id !== 'panel-' + target); });
+          tabBtns.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-light-primary', active);
+            b.classList.toggle('text-light-on-primary', active);
+            b.classList.toggle('bg-light-surface', !active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-light-outline-variant', !active);
+            b.classList.toggle('text-light-on-surface', !active);
+          });
+        });
+      });
+
+      const buttons = document.querySelectorAll('.lang-btn');
+      const mrEls = document.querySelectorAll('[data-lang="mr"]');
+      const enEls = document.querySelectorAll('[data-lang="en"]');
+      function setLang(mode) {
+        mrEls.forEach(el => { el.hidden = (mode === 'en'); });
+        enEls.forEach(el => { el.hidden = (mode === 'mr'); });
+        buttons.forEach(btn => {
+          const active = btn.getAttribute('data-set-lang') === mode;
+          btn.classList.toggle('bg-accent', active);
+          btn.classList.toggle('text-on-accent', active);
+          btn.classList.toggle('text-light-on-secondary', !active);
+        });
+      }
+      buttons.forEach(btn => btn.addEventListener('click', () => setLang(btn.getAttribute('data-set-lang'))));
+      setLang('both');
+    })();
+  </script>
+
+
+</body></html>

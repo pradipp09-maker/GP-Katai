@@ -1,0 +1,143 @@
+import { FormEvent, useState } from 'react';
+import { ArrowLeft, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { AdminUser } from '../../data/types';
+import { loginAdmin, setupPreviewAdmin } from '../../utils/api';
+
+interface AdminLoginGateProps {
+  authMode: 'supabase' | 'preview';
+  previewClaimed: boolean;
+  onAuthenticated: (token: string, user: AdminUser, mode: 'supabase' | 'preview') => void;
+  onBackToPortal: () => void;
+}
+
+export function AdminLoginGate({
+  authMode,
+  previewClaimed,
+  onAuthenticated,
+  onBackToPortal,
+}: AdminLoginGateProps) {
+  const isFirstRunSetup = authMode === 'preview' && !previewClaimed;
+  const [displayName, setDisplayName] = useState('Gramsevak (Admin)');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = isFirstRunSetup
+        ? await setupPreviewAdmin(email.trim(), password, displayName.trim())
+        : await loginAdmin(email.trim(), password);
+      onAuthenticated(res.token, res.user, res.mode);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-in failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-light-background flex flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md bg-light-surface border border-light-outline-variant rounded-[16px] overflow-hidden shadow-md">
+        <div className="bg-light-primary text-light-on-primary px-6 py-6 border-b-4 border-accent flex flex-col items-center text-center gap-2">
+          <div className="w-12 h-12 rounded-[10px] bg-accent text-on-accent flex items-center justify-center">
+            <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <h1 className="font-headline text-[20px] font-bold">
+            Katai GP Admin
+          </h1>
+          <p className="text-[12px] text-light-primary-container">
+            {isFirstRunSetup
+              ? 'Create your administrator password for this preview session'
+              : 'Authorized Gram Panchayat Staff Sign-In • प्रशासन कक्ष'}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+          {error && (
+            <div className="p-3 rounded-[8px] bg-light-error-container text-on-error-container text-[13px]">
+              {error}
+            </div>
+          )}
+
+          {isFirstRunSetup && (
+            <div className="p-3.5 rounded-[8px] bg-light-primary-container border border-light-outline-variant text-[12px] text-light-on-primary-container leading-relaxed">
+              Supabase credentials are not configured yet in Settings → Secrets. Set an admin
+              login below to manage records in preview mode, or add{' '}
+              <span className="font-mono">SUPABASE_URL</span> and{' '}
+              <span className="font-mono">SUPABASE_ANON_KEY</span> to connect your live Supabase
+              database (no service role key required).
+            </div>
+          )}
+
+          {isFirstRunSetup && (
+            <label className="flex flex-col gap-1 text-[12px] font-semibold text-light-primary">
+              Display Name
+              <input
+                type="text"
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="px-3.5 py-2 rounded-[8px] border border-light-outline-variant text-[14px] font-normal text-light-on-surface"
+              />
+            </label>
+          )}
+
+          <label className="flex flex-col gap-1 text-[12px] font-semibold text-light-primary">
+            Admin Email
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="gramsevak@kataigp.gov.in"
+              className="px-3.5 py-2 rounded-[8px] border border-light-outline-variant text-[14px] font-normal text-light-on-surface"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-[12px] font-semibold text-light-primary">
+            Password
+            <input
+              type="password"
+              required
+              minLength={6}
+              autoComplete={isFirstRunSetup ? 'new-password' : 'current-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimum 6 characters"
+              className="px-3.5 py-2 rounded-[8px] border border-light-outline-variant text-[14px] font-normal text-light-on-surface"
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] bg-light-primary text-light-on-primary text-[14px] font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
+          >
+            <LockKeyhole className="w-4 h-4" aria-hidden="true" />
+            <span>
+              {submitting
+                ? 'Verifying...'
+                : isFirstRunSetup
+                ? 'Create Admin Login'
+                : 'Sign In'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onBackToPortal}
+            className="inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold text-light-secondary hover:underline cursor-pointer pt-1"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Return to Public Portal</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

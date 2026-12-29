@@ -1,0 +1,6 @@
+{
+  "name": "Katai Gram Panchayat — Digital Village Portal",
+  "description": "Official bilingual (Marathi + English) digital portal and Admin panel for Katai Gram Panchayat, Taluka Bhiwandi, District Thane, Maharashtra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

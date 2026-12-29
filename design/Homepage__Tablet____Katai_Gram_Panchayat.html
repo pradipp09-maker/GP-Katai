@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="mr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ग्रामपंचायत कटाई • Katai Gram Panchayat (Tablet)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="912c0633ca9da94f===../../design-systems/katai/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5B957',
+        'on-accent': '#12345A',
+        'accent-container': '#FFEFD4',
+        'on-accent-container': '#402D00',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#12345A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EBF1FF',
+        'light-on-primary-container': '#0E3157',
+        'light-secondary': '#245C89',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8F1FF',
+        'light-on-secondary-container': '#054A76',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#EEF2F7',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#D5DEE9',
+        'light-on-surface': '#0B1C30',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'dark-primary': '#AAC8F6',
+        'dark-on-primary': '#0E3157',
+        'dark-primary-container': '#12345A',
+        'dark-on-primary-container': '#D4E3FF',
+        'dark-secondary': '#99CBFE',
+        'dark-on-secondary': '#003354',
+        'dark-secondary-container': '#245C89',
+        'dark-on-secondary-container': '#E8F1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#0B1C30',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#213145',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#EBF1FF',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#38485D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'headline': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'title': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'body': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'label': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Utility Bar -->
+    <div class="bg-light-primary text-light-on-primary border-b border-light-secondary">
+      <div class="px-5 py-2 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-accent text-[16px]" aria-hidden="true">location_on</span>
+          <span class="font-label text-label-sm">कटाई, भिवंडी, ठाणे • Katai GP</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center rounded-full bg-light-secondary p-0.5">
+            <button type="button" data-set-lang="both" class="lang-btn px-2 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm">EN+MR</button>
+            <button type="button" data-set-lang="mr" class="lang-btn px-2 py-0.5 rounded-full text-light-on-secondary font-label text-label-sm">मराठी</button>
+            <button type="button" data-set-lang="en" class="lang-btn px-2 py-0.5 rounded-full text-light-on-secondary font-label text-label-sm">EN</button>
+          </div>
+          <a href="../katai-admin-dashboard/KataiAdminDashboard.html" class="px-2.5 py-1 rounded-DEFAULT bg-accent text-on-accent font-label text-label-sm">CMS</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tablet Header with Collapsible Nav -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="px-5 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-DEFAULT bg-light-primary text-accent flex items-center justify-center border-2 border-accent">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-md text-light-primary leading-tight">ग्रामपंचायत कटाई</p>
+            <p class="font-label text-label-sm text-light-secondary">Katai Gram Panchayat • Bhiwandi, Thane</p>
+          </div>
+        </div>
+        <button id="tablet-menu-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          <span>Menu • मेनू</span>
+        </button>
+      </div>
+      <nav id="tablet-menu" hidden class="px-5 pb-4 pt-2 border-t border-light-outline-variant grid grid-cols-3 gap-2 bg-light-surface">
+        <a href="KataiHomeTablet.html" class="px-3 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">Home • मुख्यपृष्ठ</a>
+        <a href="../katai-profile-wards/KataiProfileWards.html" class="px-3 py-2 rounded-DEFAULT bg-light-surface-container text-light-on-surface font-label text-label-md">Profile &amp; Wards</a>
+        <a href="../katai-citizen-services/KataiCitizenServices.html" class="px-3 py-2 rounded-DEFAULT bg-light-surface-container text-light-on-surface font-label text-label-md">Citizen Services</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-6 pb-10">
+      <!-- Hero -->
+      <section class="bg-light-primary text-light-on-primary px-5 py-8 flex flex-col gap-5">
+        <div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>
+          <span>Official Digital Portal • ग्रामपंचायत कटाई</span>
+        </div>
+        <h1 class="font-display text-headline-lg text-light-on-primary text-balance">
+          आपले कटाई, आपला अभिमान, आपला विकास!
+        </h1>
+        <p class="font-body text-body-md text-light-primary-container">
+          <span data-lang="mr">पारदर्शक प्रशासन, डिजिटल नागरी सेवा व ग्रामविकास कामांची माहिती एकाच ठिकाणी.</span>
+          <span data-lang="en">Transparent governance, online citizen services, and village development tracking for Katai, Taluka Bhiwandi.</span>
+        </p>
+        <div class="rounded-md overflow-hidden border-2 border-accent">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzFLp1bHxFNMWs59W1SSgu8PZ2scpG03bV6CkORPv7MtgHtk25tOl6VerPEm19RmQZC2O8PwTd9Ut_l0kAxufNaFUulgAarEw9lVP-wIe1pLDJAeu1yGDmvCqH6IuYc1KreaJb-FpxCWjwxb8xTmos-Rf4eMIrCFi-uP-BK2sJJQgEMdR2cCotqPvCQ9v4O2ZNJ1Cvri3t9RZ9vkdAFCSorDGtMg-q_44yiQ_MT1ZRK9AX6GQmXw" alt="Katai Gram Panchayat Building" class="w-full h-56 object-cover" data-stitch-original-src="cbdd305a8b1667a0===../../images/village_hero.jpg">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <a href="../katai-citizen-services/KataiCitizenServices.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+            <span>Citizen Services • नागरी सेवा</span>
+          </a>
+          <a href="../katai-profile-wards/KataiProfileWards.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-light-secondary text-light-on-secondary border border-light-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+            <span>Wards &amp; Members • प्रभाग</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- KPIs (2x2 Grid on Tablet) -->
+      <section class="px-5 grid grid-cols-2 gap-4">
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Population • लोकसंख्या</span>
+          <p class="font-headline text-title-lg text-light-primary">[Editable • जनगणना नोंदीप्रमाणे]</p>
+        </article>
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Wards &amp; Families • प्रभाग व कुटुंबे</span>
+          <p class="font-headline text-title-lg text-light-primary">[Editable • प्रभाग नोंदीप्रमाणे]</p>
+        </article>
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Sarpanch • सरपंच</span>
+          <p class="font-headline text-title-lg text-light-primary">[Editable Name Placeholder]</p>
+        </article>
+        <article class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-light-on-surface-variant">15th FC Budget • वार्षिक निधी</span>
+          <p class="font-headline text-title-lg text-light-primary">[₹ Editable Placeholder]</p>
+        </article>
+      </section>
+
+      <!-- Development Works (2-column Tablet) -->
+      <section class="px-5 flex flex-col gap-3">
+        <h2 class="font-headline text-headline-sm text-light-primary">Development Works • विकास कामे</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <article class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCCVE3i99n9untzqgSuy26Z9XCJGzchqBT2RBocbEwz-8YSe6Rw3tRIqSMJgqnwn--9lMrINjsg6Zm_QOUmEHqfohjXSV2DlRHzj4TAvZIqDpSHJK4v7awsPi024xZePgW2h5W3t_TFOOqpPO9QGx_FpdlC9_C0UKy8jlXIAMhCTvsv5Zc_a005MCcjHuj29FzPRKzf7NA7fGgka20rzieffEGQ9Mz8muqMI2NVDN_h-M5ygA" alt="Concrete road and solar lights" class="w-full h-36 object-cover" data-stitch-original-src="271bf44dafc116f6===../../images/work_road.jpg">
+            <div class="p-4">
+              <h3 class="font-title text-title-md text-light-on-surface">Road &amp; Solar Lights • रस्ते</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Status: [CMS Editable]</p>
+            </div>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCi6zkYz1LC4rMkVsbW3NH0TPXFPb6BlWNdb_iiiFILIwdmXptV1ffXwetlwMPYcI_sa4G80x_RIrQK2Qqj7b4LlHd_CJcuBTPJJfB0pFOdbasxyMvU6etRK6ATz-T5nGJEa4bPO-A-5BKdTlP9cPpf7VpfgHI-L_Dz17asv-iFCfTC9z2RrZAvpVJwYIPTbNKxrQTYuKeCaAHDi_XbLRQcbk2PzQEDqPcV5R3gDJHs0tkaijU" alt="Drinking water tank" class="w-full h-36 object-cover" data-stitch-original-src="e5e66a214bbb88bb===../../images/work_water.jpg">
+            <div class="p-4">
+              <h3 class="font-title text-title-md text-light-on-surface">Drinking Water • पाणीपुरवठा</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Status: [CMS Editable]</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-light-primary text-light-on-primary border-t-4 border-accent px-5 py-6 text-center">
+      <p class="font-title text-title-md text-accent">ग्रामपंचायत कटाई • Katai Gram Panchayat</p>
+      <p class="font-label text-label-sm text-light-primary-container mt-1">Taluka Bhiwandi, District Thane, Maharashtra</p>
+    </footer>
+
+  </div>
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('tablet-menu-btn');
+      const menu = document.getElementById('tablet-menu');
+      menuBtn.addEventListener('click', () => { menu.hidden = !menu.hidden; });
+      const buttons = document.querySelectorAll('.lang-btn');
+      const mrEls = document.querySelectorAll('[data-lang="mr"]');
+      const enEls = document.querySelectorAll('[data-lang="en"]');
+      function setLang(mode) {
+        mrEls.forEach(el => { el.hidden = (mode === 'en'); });
+        enEls.forEach(el => { el.hidden = (mode === 'mr'); });
+        buttons.forEach(btn => {
+          const active = btn.getAttribute('data-set-lang') === mode;
+          btn.classList.toggle('bg-accent', active);
+          btn.classList.toggle('text-on-accent', active);
+          btn.classList.toggle('text-light-on-secondary', !active);
+        });
+      }
+      buttons.forEach(btn => btn.addEventListener('click', () => setLang(btn.getAttribute('data-set-lang'))));
+      setLang('both');
+    })();
+  </script>
+
+
+</body></html>

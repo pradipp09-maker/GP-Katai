@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin CMS Dashboard • प्रशासन नियंत्रण कक्ष — Katai Gram Panchayat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="912c0633ca9da94f===../../design-systems/katai/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5B957',
+        'on-accent': '#12345A',
+        'accent-container': '#FFEFD4',
+        'on-accent-container': '#402D00',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#12345A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EBF1FF',
+        'light-on-primary-container': '#0E3157',
+        'light-secondary': '#245C89',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E8F1FF',
+        'light-on-secondary-container': '#054A76',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#EEF2F7',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#D5DEE9',
+        'light-on-surface': '#0B1C30',
+        'light-on-surface-variant': '#43474E',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'dark-primary': '#AAC8F6',
+        'dark-on-primary': '#0E3157',
+        'dark-primary-container': '#12345A',
+        'dark-on-primary-container': '#D4E3FF',
+        'dark-secondary': '#99CBFE',
+        'dark-on-secondary': '#003354',
+        'dark-secondary-container': '#245C89',
+        'dark-on-secondary-container': '#E8F1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#0B1C30',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#213145',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#EBF1FF',
+        'dark-on-surface-variant': '#C3C6CF',
+        'dark-outline': '#8D9199',
+        'dark-outline-variant': '#38485D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'headline': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'title': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'body': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'label': ['"Noto Sans Devanagari"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+
+    <!-- Persistent Navy Blue Admin Sidebar -->
+    <aside class="w-64 shrink-0 min-h-screen bg-light-primary text-light-on-primary border-r border-light-secondary flex flex-col justify-between">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center gap-3 pb-4 border-b border-light-secondary">
+          <div class="w-10 h-10 rounded-DEFAULT bg-accent text-on-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shield_person</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-md text-light-on-primary leading-tight">Katai GP CMS</p>
+            <p class="font-label text-label-sm text-accent">प्रशासन नियंत्रण कक्ष</p>
+          </div>
+        </div>
+
+        <nav aria-label="CMS Navigation" class="flex flex-col gap-1">
+          <button type="button" data-cms-tab="overview" class="cms-nav-btn w-full text-left px-3 py-2.5 rounded-DEFAULT bg-accent text-on-accent font-label text-label-md flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span>Dashboard Overview</span>
+          </button>
+          <button type="button" data-cms-tab="bilingual" class="cms-nav-btn w-full text-left px-3 py-2.5 rounded-DEFAULT text-light-primary-container hover:bg-light-secondary font-label text-label-md flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+            <span>EN + MR Content Editor</span>
+          </button>
+          <button type="button" data-cms-tab="records" class="cms-nav-btn w-full text-left px-3 py-2.5 rounded-DEFAULT text-light-primary-container hover:bg-light-secondary font-label text-label-md flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+            <span>Wards, Members &amp; Stats</span>
+          </button>
+          <button type="button" data-cms-tab="uploads" class="cms-nav-btn w-full text-left px-3 py-2.5 rounded-DEFAULT text-light-primary-container hover:bg-light-secondary font-label text-label-md flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            <span>Notices, PDFs &amp; Gallery</span>
+          </button>
+          <button type="button" data-cms-tab="governance" class="cms-nav-btn w-full text-left px-3 py-2.5 rounded-DEFAULT text-light-primary-container hover:bg-light-secondary font-label text-label-md flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_accounts</span>
+            <span>Roles, SEO &amp; Audit Logs</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-5 border-t border-light-secondary flex flex-col gap-3">
+        <div class="p-3 rounded-DEFAULT bg-light-secondary">
+          <p class="font-label text-label-sm text-light-primary-container">Signed in as</p>
+          <p class="font-title text-title-md text-light-on-primary">Admin • [Gramsevak Role]</p>
+        </div>
+        <a href="../katai-home-desktop/KataiHomeDesktop.html" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-DEFAULT border border-accent text-accent font-label text-label-md hover:bg-accent hover:text-on-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+          <span>View Public Portal</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main CMS Workspace -->
+    <div class="flex-1 flex flex-col">
+      <!-- Top CMS Header -->
+      <header class="bg-light-surface border-b border-light-outline-variant px-8 py-4 flex items-center justify-between gap-4">
+        <div>
+          <h1 class="font-headline text-headline-sm text-light-primary">Katai Gram Panchayat — Content Management System</h1>
+          <p class="font-label text-label-md text-light-on-surface-variant">Manage all 25 public pages, Marathi + English copy, PDFs, and official placeholders.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">EN + MR Synced</span>
+          <button type="button" class="px-4 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">Publish Changes</button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-8 flex flex-col gap-6">
+
+        <!-- CMS KPI Cards -->
+        <section class="grid grid-cols-4 gap-4">
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-4">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Public Pages Managed</p>
+            <p class="font-headline text-headline-md text-light-primary mt-1 tabular-nums">25 Pages</p>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-4">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Pending Placeholders</p>
+            <p class="font-headline text-headline-md text-warning mt-1 tabular-nums">Census &amp; Roster</p>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-4">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Draft / Published</p>
+            <p class="font-headline text-headline-md text-light-secondary mt-1 tabular-nums">Workflow Ready</p>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-4">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Last Backup</p>
+            <p class="font-headline text-headline-md text-light-primary mt-1 tabular-nums">Auto-Logged</p>
+          </article>
+        </section>
+
+        <!-- Panel 1: Overview Table -->
+        <section id="cms-panel-overview" class="cms-panel bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="p-5 border-b border-light-outline-variant flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-title-lg text-light-primary">Public Portal Modules &amp; Publish Status</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Searchable control table for pages, bilingual status, and draft/publish controls.</p>
+            </div>
+            <input type="search" placeholder="Search module or page..." class="w-64 px-3 py-1.5 rounded-DEFAULT border border-light-outline-variant font-body text-body-md">
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-5 py-3 font-label text-label-md">Module / Page • विभाग</th>
+                  <th class="px-5 py-3 font-label text-label-md">Languages</th>
+                  <th class="px-5 py-3 font-label text-label-md">Status</th>
+                  <th class="px-5 py-3 font-label text-label-md text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-5 py-3.5 font-body text-body-md">Homepage &amp; Welcome Heading • मुख्यपृष्ठ</td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">EN + MR</span></td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Published</span></td>
+                  <td class="px-5 py-3.5 text-right"><button type="button" class="text-light-primary font-label text-label-md hover:underline">Edit Content</button></td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-body text-body-md">Population, Wards &amp; Members • लोकसंख्या व प्रभाग</td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">EN + MR</span></td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm">Needs Official Data</span></td>
+                  <td class="px-5 py-3.5 text-right"><button type="button" class="text-light-primary font-label text-label-md hover:underline">Update Roster</button></td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-body text-body-md">15th Finance Commission &amp; Tax • आर्थिक निधी</td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">EN + MR</span></td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Draft</span></td>
+                  <td class="px-5 py-3.5 text-right"><button type="button" class="text-light-primary font-label text-label-md hover:underline">Edit Figures</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel 2: Bilingual EN + MR Content Editor -->
+        <section id="cms-panel-bilingual" hidden class="cms-panel bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+            <h2 class="font-headline text-title-lg text-light-primary">Side-by-Side Marathi &amp; English Content Editor</h2>
+            <span class="px-3 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm">Draft / Publish Control</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-2">
+              <label class="font-label text-label-md text-light-primary">Marathi Heading • मराठी शीर्षक</label>
+              <input type="text" value="आपले कटाई, आपला अभिमान, आपला विकास!" class="px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-body text-body-md">
+              <label class="font-label text-label-md text-light-primary mt-2">Marathi Description • मराठी माहिती</label>
+              <textarea rows="3" class="px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-body text-body-md">ग्रामपंचायत कटाई, ता. भिवंडी, जि. ठाणे अधिकृत डिजिटल पोर्टल.</textarea>
+            </div>
+            <div class="flex flex-col gap-2">
+              <label class="font-label text-label-md text-light-primary">English Heading</label>
+              <input type="text" value="Katai Gram Panchayat — Digital Village Portal" class="px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-body text-body-md">
+              <label class="font-label text-label-md text-light-primary mt-2">English Description</label>
+              <textarea rows="3" class="px-3.5 py-2 rounded-DEFAULT border border-light-outline-variant font-body text-body-md">Official digital gateway of Katai Gram Panchayat, Taluka Bhiwandi, District Thane.</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" class="px-4 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-label-md">Save as Draft</button>
+            <button type="button" class="px-4 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">Publish to Live Site</button>
+          </div>
+        </section>
+
+        <!-- Panel 3: Records -->
+        <section id="cms-panel-records" hidden class="cms-panel bg-light-surface border border-light-outline-variant rounded-md p-6">
+          <h2 class="font-headline text-title-lg text-light-primary">Village Statistics, Wards &amp; Member Roster Manager</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Add, edit, or verify official census numbers, ward boundaries, Sarpanch/Member profiles, and financial year budgets.</p>
+        </section>
+
+        <!-- Panel 4: Uploads -->
+        <section id="cms-panel-uploads" hidden class="cms-panel bg-light-surface border border-light-outline-variant rounded-md p-6">
+          <h2 class="font-headline text-title-lg text-light-primary">Image &amp; PDF Document Upload Manager</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Upload Gram Sabha notices, tender PDFs, self-declaration forms, and categorized gallery photos.</p>
+        </section>
+
+        <!-- Panel 5: Governance -->
+        <section id="cms-panel-governance" hidden class="cms-panel bg-light-surface border border-light-outline-variant rounded-md p-6">
+          <h2 class="font-headline text-title-lg text-light-primary">Role-Based Access, SEO Metadata &amp; Activity Audit Logs</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Configure Admin / Clerk / Editor permissions, bilingual SEO meta tags, and automated daily backup logs.</p>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+  <script>
+    (function () {
+      const navBtns = document.querySelectorAll('.cms-nav-btn');
+      const panels = document.querySelectorAll('.cms-panel');
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-cms-tab');
+          panels.forEach(p => { p.hidden = (p.id !== 'cms-panel-' + target); });
+          navBtns.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-accent', active);
+            b.classList.toggle('text-on-accent', active);
+            b.classList.toggle('text-light-primary-container', !active);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
