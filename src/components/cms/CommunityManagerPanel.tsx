@@ -92,8 +92,12 @@ export function CommunityManagerPanel({
     } else {
       setEditingPhoto((prev) => (prev ? { ...prev, imageUrl: uploaded.url } : null));
     }
-    const targetLabel = uploaded.provider === 'cloudinary' ? 'Cloudinary' : 'local storage';
-    onNotify?.(`Uploaded to ${targetLabel}: ${uploaded.filename}`);
+    const folderLabel = uploaded.folder
+      ? `Cloudinary (${uploaded.folder})`
+      : uploaded.provider === 'cloudinary'
+        ? 'Cloudinary'
+        : 'local storage';
+    onNotify?.(`Uploaded to ${folderLabel}: ${uploaded.filename}`);
     void loadStorageStatus();
   };
 
@@ -143,7 +147,10 @@ export function CommunityManagerPanel({
         <div className="px-3.5 py-2.5 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="text-[12px] text-light-on-surface-variant leading-relaxed">
             <span className="font-semibold text-light-primary">
-              Images: {storageStatus.cloudinaryConfigured ? 'Cloudinary' : 'Local storage'}
+              Images:{' '}
+              {storageStatus.cloudinaryConfigured
+                ? `Cloudinary (${storageStatus.cloudinaryProjectFolder || 'project'}/gallery)`
+                : 'Local storage'}
             </span>
             {' · '}
             <span className="font-semibold text-light-primary">
@@ -158,7 +165,9 @@ export function CommunityManagerPanel({
               (storageStatus.unmigratedDbCount > 0 || storageStatus.localUploadCount > 0) && (
                 <span className="block mt-0.5">
                   {storageStatus.unmigratedDbCount} portal image(s) and{' '}
-                  {storageStatus.localUploadCount} uploaded file(s) ready to move to Cloudinary.
+                  {storageStatus.localUploadCount} uploaded file(s) ready to move to Cloudinary
+                  (sorted into <span className="font-mono">gallery/</span> and{' '}
+                  <span className="font-mono">development-works/</span>).
                 </span>
               )}
           </div>
@@ -237,6 +246,7 @@ export function CommunityManagerPanel({
                     <FileUploadButton
                       adminToken={adminToken}
                       kind="image"
+                      folder="gallery"
                       label="File"
                       uploadingLabel="..."
                       compact
@@ -331,6 +341,7 @@ export function CommunityManagerPanel({
           <FileUploadButton
             adminToken={adminToken}
             kind="image"
+            folder="gallery"
             label="Upload Image File"
             showHint
             onUploaded={(res) => handleUploaded(res, 'new')}

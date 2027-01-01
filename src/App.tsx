@@ -345,9 +345,10 @@ export default function App() {
         await adminPatchRecord(token, 'works', work.id, {
           status: work.status,
           detailLine: work.detailLine,
+          imageUrl: work.imageUrl,
         });
       },
-      'Work status updated.'
+      'Work updated.'
     );
   };
 

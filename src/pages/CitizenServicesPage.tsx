@@ -5,6 +5,9 @@ import {
   Home,
   ShieldCheck,
 } from 'lucide-react';
+import { FilterTabs } from '../components/ui/FilterTabs';
+import { PageBanner } from '../components/ui/PageBanner';
+import { SITE_CONFIG } from '../config/site.config';
 import { LanguageMode, PortalState, ServicesTab } from '../data/types';
 
 interface CitizenServicesPageProps {
@@ -140,49 +143,23 @@ export function CitizenServicesPage({
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      {/* Page Banner */}
-      <section className="hero-canvas relative overflow-hidden text-light-on-primary rounded-[12px] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="relative">
-          <p className="text-[11px] font-semibold text-accent tracking-wide">
-            {isMr ? 'डिजिटल सेवा केंद्र' : 'Official Citizen Portals'}
-          </p>
-          <h1 className="font-headline text-[22px] sm:text-[24px] font-bold leading-snug mt-0.5">
-            {isMr ? 'नागरी सेवा' : 'Citizen Services'}
-          </h1>
-          <p className="text-[13px] text-light-primary-container/90 mt-1">
-            {isMr
-              ? 'दाखले, स्वयंघोषणापत्र आणि माहिती अधिकारासाठी अधिकृत शासकीय पोर्टल्सचे थेट दुवे.'
-              : 'Direct links to official government platforms for certificates, declarations, and RTI.'}
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow={isMr ? 'डिजिटल सेवा केंद्र' : 'Official Citizen Portals'}
+        title={isMr ? 'नागरी सेवा' : 'Citizen Services'}
+        subtitle={
+          isMr
+            ? 'दाखले, स्वयंघोषणापत्र आणि माहिती अधिकारासाठी अधिकृत शासकीय पोर्टल्सचे थेट दुवे.'
+            : 'Direct links to official government platforms for certificates, declarations, and RTI.'
+        }
+      />
 
-      {/* Tabs */}
-      <div
-        className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3"
-        role="tablist"
-        aria-label={isMr ? 'नागरी सेवा विभाग' : 'Citizen Service Categories'}
-      >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onChangeTab(tab.id)}
-              className={`btn-tactile px-3.5 py-2 rounded-[8px] text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-light-primary text-light-on-primary shadow-sm'
-                  : 'bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        items={tabs}
+        activeId={activeTab}
+        onSelect={onChangeTab}
+        ariaLabel={isMr ? 'नागरी सेवा विभाग' : 'Citizen Service Categories'}
+        variant="tabs"
+      />
 
       {/* Tab 1: Certificates */}
       {activeTab === 'certificates' && (
@@ -336,11 +313,11 @@ export function CitizenServicesPage({
                 {gramsevak
                   ? gramsevak.name
                   : isMr
-                  ? 'ग्रामसेवक, ग्रामपंचायत कटाई'
-                  : 'Gramsevak, Katai GP'}
+                    ? SITE_CONFIG.rtiAuthority.fallbackPioMr
+                    : SITE_CONFIG.rtiAuthority.fallbackPioEn}
               </p>
               <p className="text-[13px] text-light-on-surface-variant mt-1 tabular-nums">
-                {isMr ? 'कार्यालय: ग्रामपंचायत कटाई · संपर्क: ' : 'Office: Katai Gram Panchayat · Contact: '}
+                {isMr ? SITE_CONFIG.rtiAuthority.officeMr : SITE_CONFIG.rtiAuthority.officeEn}
                 {gramsevak ? gramsevak.mobile : state.content.phone}
               </p>
             </div>
@@ -355,8 +332,8 @@ export function CitizenServicesPage({
               </p>
               <p className="text-[13px] text-light-on-surface-variant mt-1">
                 {isMr
-                  ? 'पंचायत समिती भिवंडी · जिल्हा ठाणे'
-                  : 'Panchayat Samiti Bhiwandi · District Thane'}
+                  ? SITE_CONFIG.rtiAuthority.appellateOfficeMr
+                  : SITE_CONFIG.rtiAuthority.appellateOfficeEn}
               </p>
             </div>
           </div>

@@ -6,9 +6,11 @@ import {
   NoticeRecord,
   PortalState,
 } from '../../data/types';
+import { SITE_CONFIG } from '../../config/site.config';
 import { AttachmentBadge } from '../ui/AttachmentBadge';
 import { EmptyState } from '../ui/EmptyState';
 import { FileUploadButton, UploadedFileResult } from '../ui/FileUploadButton';
+import { FilterTabs } from '../ui/FilterTabs';
 import { SectionCardHeader } from '../ui/SectionCardHeader';
 
 interface NoticesApplicationsPanelProps {
@@ -89,9 +91,9 @@ export function NoticesApplicationsPanel({
       titleMr: titleMr.trim() || titleEn.trim(),
       titleEn: titleEn.trim() || titleMr.trim(),
       date: date.trim() || new Date().toLocaleDateString('en-GB'),
-      venueOrRef: venueOrRef.trim() || 'Katai Gram Panchayat',
+      venueOrRef: venueOrRef.trim() || SITE_CONFIG.name.en,
       actionLabel: documentUrl || noticeType === 'Gram Sabha' ? 'PDF' : 'Details',
-      summary: summary.trim() || 'Official notice published by Katai GP Admin.',
+      summary: summary.trim() || `Official notice published by ${SITE_CONFIG.shortName.en} Admin.`,
       ...(documentUrl ? { documentUrl, documentName: documentName || 'Document' } : {}),
     });
     setTitleMr('');
@@ -112,7 +114,7 @@ export function NoticesApplicationsPanel({
       typeMr,
       titleEn: editingNotice.titleEn.trim() || editingNotice.titleMr.trim(),
       titleMr: editingNotice.titleMr.trim() || editingNotice.titleEn.trim(),
-      venueOrRef: editingNotice.venueOrRef.trim() || 'Katai Gram Panchayat',
+      venueOrRef: editingNotice.venueOrRef.trim() || SITE_CONFIG.name.en,
       actionLabel:
         editingNotice.documentUrl || editingNotice.type === 'Gram Sabha' ? 'PDF' : 'Details',
       summary: editingNotice.summary.trim(),
@@ -122,27 +124,13 @@ export function NoticesApplicationsPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Inbox Sections">
-        {tabs.map((tab) => {
-          const active = subTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSubTab(tab.id)}
-              className={`px-3 py-1.5 rounded-[7px] text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                active
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-              }`}
-            >
-              {tab.label} ({tab.count})
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        items={tabs}
+        activeId={subTab}
+        onSelect={setSubTab}
+        ariaLabel="Inbox Sections"
+        variant="filters"
+      />
 
       {/* Notices */}
       {subTab === 'notices' && (

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Image as ImageIcon } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { SafeImage } from '../components/SafeImage';
+import { EmptyState } from '../components/ui/EmptyState';
+import { FilterTabs } from '../components/ui/FilterTabs';
+import { PageBanner } from '../components/ui/PageBanner';
 import { GalleryCategory, GalleryItem, LanguageMode } from '../data/types';
 
 interface GalleryPageProps {
@@ -44,74 +46,51 @@ export function GalleryPage({ gallery, lang }: GalleryPageProps) {
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      {/* Compact Page Banner */}
-      <section className="hero-canvas relative overflow-hidden text-light-on-primary rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative">
-          <p className="text-[11px] font-semibold text-accent tracking-wide">
-            {isMr ? 'छायाचित्र संग्रह' : 'Village Photo Archive'}
-          </p>
-          <h1 className="font-headline text-[22px] sm:text-[24px] font-bold leading-snug mt-0.5">
-            {isMr ? 'छायाचित्र दालन' : 'Photo Gallery'}
-          </h1>
-          <p className="text-[13px] text-light-primary-container/90 mt-1">
-            {isMr
-              ? 'ग्रामसभा, महिला सभा, वृक्षारोपण मोहिमा, राष्ट्रीय दिन आणि विकास कामांची छायाचित्रे.'
-              : 'Gram Sabha meetings, Mahila Sabha, plantation drives, national days, and village works.'}
-          </p>
-        </div>
-        <span className="relative text-[12px] font-mono text-accent shrink-0 tabular-nums">
-          {isMr ? `${gallery.length} छायाचित्रे` : `${gallery.length} Photos`}
-        </span>
-      </section>
+      <PageBanner
+        eyebrow={isMr ? 'छायाचित्र संग्रह' : 'Village Photo Archive'}
+        title={isMr ? 'छायाचित्र दालन' : 'Photo Gallery'}
+        subtitle={
+          isMr
+            ? 'ग्रामसभा, महिला सभा, वृक्षारोपण मोहिमा, राष्ट्रीय दिन आणि विकास कामांची छायाचित्रे.'
+            : 'Gram Sabha meetings, Mahila Sabha, plantation drives, national days, and village works.'
+        }
+        rightSlot={
+          <span className="text-[12px] font-mono text-accent tabular-nums">
+            {isMr ? `${gallery.length} छायाचित्रे` : `${gallery.length} Photos`}
+          </span>
+        }
+      />
 
-      {/* Category Filter Row */}
-      <div
-        className="flex flex-wrap items-center gap-1.5 border-b border-light-outline-variant pb-3"
-        role="group"
-        aria-label={isMr ? 'श्रेणीनुसार फिल्टर करा' : 'Filter gallery by category'}
-      >
-        {GALLERY_FILTERS.map((filter) => {
-          const active = category === filter;
-          return (
-            <button
-              key={filter}
-              type="button"
-              onClick={() => setCategory(filter)}
-              className={`btn-tactile px-3 py-1.5 rounded-[8px] text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-              }`}
-            >
-              {catLabel(filter)}
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        items={GALLERY_FILTERS.map((filter) => ({ id: filter, label: catLabel(filter) }))}
+        activeId={category}
+        onSelect={setCategory}
+        ariaLabel={isMr ? 'श्रेणीनुसार फिल्टर करा' : 'Filter gallery by category'}
+        variant="tabs"
+      />
 
       {/* Gallery Grid or Clean Empty State */}
       {filteredGallery.length === 0 ? (
-        <div className="bg-light-surface border border-light-outline-variant rounded-[10px] p-12 flex flex-col items-center justify-center text-center gap-2">
-          <ImageIcon className="w-8 h-8 text-light-outline" aria-hidden="true" />
-          <p className="text-[14px] font-semibold text-light-primary">
-            {gallery.length === 0
+        <EmptyState
+          message={
+            gallery.length === 0
               ? isMr
                 ? 'अद्याप अधिकृत छायाचित्रे अपलोड केलेली नाहीत'
                 : 'No official photos uploaded yet'
               : isMr
-              ? `“${catLabel(category)}” मध्ये छायाचित्रे नाहीत`
-              : `No photos in “${category}”`}
-          </p>
-          <p className="text-[13px] text-light-on-surface-variant max-w-md">
-            {gallery.length === 0
+                ? `“${catLabel(category)}” मध्ये छायाचित्रे नाहीत`
+                : `No photos in “${category}”`
+          }
+          description={
+            gallery.length === 0
               ? isMr
                 ? 'अधिकृत कर्मचारी प्रशासन विभागात छायाचित्रे अपलोड करू शकतात.'
                 : 'Authorized staff can upload village photographs in Admin → Gallery.'
               : isMr
-              ? 'इतर छायाचित्रे पाहण्यासाठी दुसरी श्रेणी निवडा.'
-              : 'Select another category filter to view available photographs.'}
-          </p>
-        </div>
+                ? 'इतर छायाचित्रे पाहण्यासाठी दुसरी श्रेणी निवडा.'
+                : 'Select another category filter to view available photographs.'
+          }
+        />
       ) : (
         <div
           key={category}

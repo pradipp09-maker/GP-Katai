@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Modal } from '../components/Modal';
+import { FilterTabs } from '../components/ui/FilterTabs';
+import { PageBanner } from '../components/ui/PageBanner';
+import { GovPortalLink, SITE_CONFIG } from '../config/site.config';
 import { LanguageMode, NoticeRecord, PortalState } from '../data/types';
 
 interface NoticesPageProps {
@@ -8,37 +11,6 @@ interface NoticesPageProps {
   lang: LanguageMode;
   onNotify: (msg: string) => void;
 }
-
-const GOV_LINKS = [
-  {
-    name: 'Aaple Sarkar',
-    nameMr: 'आपले सरकार',
-    url: 'https://aaplesarkar.mahaonline.gov.in',
-    description: 'Maharashtra State online citizen services, income, caste, and residence certificates.',
-    descriptionMr: 'महाराष्ट्र शासनाच्या ऑनलाइन नागरी सेवा, उत्पन्न, जात व रहिवासी दाखले.',
-  },
-  {
-    name: 'eGramSwaraj',
-    nameMr: 'ई-ग्रामस्वराज',
-    url: 'https://egramswaraj.gov.in',
-    description: 'Ministry of Panchayati Raj portal for Gram Panchayat development plans and work accounting.',
-    descriptionMr: 'ग्रामपंचायत विकास आराखडा व कामांचा हिशोब पाहण्यासाठी पंचायती राज पोर्टल.',
-  },
-  {
-    name: 'Mahabhulekh 7/12',
-    nameMr: 'महाभूलेख ७/१२',
-    url: 'https://bhulekh.mahabhumi.gov.in',
-    description: 'View digital 7/12 land extracts, 8A records, and property cards across Thane District.',
-    descriptionMr: 'ठाणे जिल्ह्यातील डिजिटल ७/१२ उतारे, ८अ नोंदी व मालमत्ता पत्रक पहा.',
-  },
-  {
-    name: 'Thane ZP Portal',
-    nameMr: 'ठाणे जिल्हा परिषद पोर्टल',
-    url: 'https://zpthane.gov.in',
-    description: 'Zilla Parishad Thane circulars, rural health schemes, primary school and Gramsevak updates.',
-    descriptionMr: 'जिल्हा परिषद ठाणे परिपत्रके, ग्रामीण आरोग्य योजना, प्राथमिक शाळा व ग्रामसेवक अद्यतने.',
-  },
-];
 
 const FILTER_LABELS_MR: Record<'All' | NoticeRecord['type'], string> = {
   All: 'सर्व',
@@ -50,7 +22,7 @@ const FILTER_LABELS_MR: Record<'All' | NoticeRecord['type'], string> = {
 export function NoticesPage({ state, lang }: NoticesPageProps) {
   const isMr = lang === 'mr';
   const [selectedNotice, setSelectedNotice] = useState<NoticeRecord | null>(null);
-  const [selectedGovLink, setSelectedGovLink] = useState<(typeof GOV_LINKS)[number] | null>(null);
+  const [selectedGovLink, setSelectedGovLink] = useState<GovPortalLink | null>(null);
   const [filter, setFilter] = useState<'All' | NoticeRecord['type']>('All');
 
   const filteredNotices =
@@ -58,50 +30,34 @@ export function NoticesPage({ state, lang }: NoticesPageProps) {
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      <section className="hero-canvas relative overflow-hidden text-light-on-primary rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div
-          className="hero-grid-overlay pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
-        <div className="relative">
-          <p className="text-[11px] font-semibold text-accent tracking-wide">
-            {isMr ? 'सूचना व ग्रामसभा' : 'Public Announcements'}
-          </p>
-          <h1 className="font-headline text-[22px] sm:text-[24px] font-bold leading-snug mt-0.5">
-            {isMr ? 'सूचना, ग्रामसभा व शासकीय दुवे' : 'Notices, Gram Sabha & Gov Links'}
-          </h1>
-          <p className="text-[13px] text-light-primary-container/90 mt-1">
-            {isMr
-              ? 'अधिकृत परिपत्रके, ग्रामसभेचे वेळापत्रक, जाहीर सूचना व राज्य शासकीय पोर्टल दुवे.'
-              : 'Official circulars, Gram Sabha schedules, public notices, and state portal links.'}
-          </p>
-        </div>
-        <span className="relative text-[12px] font-mono text-accent shrink-0 tabular-nums">
-          {isMr ? `${state.notices.length} सूचना` : `${state.notices.length} Notices`}
-        </span>
-      </section>
+      <PageBanner
+        showGridOverlay
+        eyebrow={isMr ? 'सूचना व ग्रामसभा' : 'Public Announcements'}
+        title={isMr ? 'सूचना, ग्रामसभा व शासकीय दुवे' : 'Notices, Gram Sabha & Gov Links'}
+        subtitle={
+          isMr
+            ? 'अधिकृत परिपत्रके, ग्रामसभेचे वेळापत्रक, जाहीर सूचना व राज्य शासकीय पोर्टल दुवे.'
+            : 'Official circulars, Gram Sabha schedules, public notices, and state portal links.'
+        }
+        rightSlot={
+          <span className="text-[12px] font-mono text-accent tabular-nums">
+            {isMr ? `${state.notices.length} सूचना` : `${state.notices.length} Notices`}
+          </span>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <section className="lg:col-span-8 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['All', 'Gram Sabha', 'General'] as const).map((tab) => {
-              const active = filter === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setFilter(tab)}
-                  className={`px-3 py-1.5 rounded-[8px] text-[12px] font-semibold cursor-pointer ${
-                    active
-                      ? 'bg-light-primary text-light-on-primary'
-                      : 'bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-                  }`}
-                >
-                  {isMr ? FILTER_LABELS_MR[tab] : tab}
-                </button>
-              );
-            })}
-          </div>
+          <FilterTabs
+            items={(['All', 'Gram Sabha', 'General'] as const).map((tab) => ({
+              id: tab,
+              label: isMr ? FILTER_LABELS_MR[tab] : tab,
+            }))}
+            activeId={filter}
+            onSelect={setFilter}
+            ariaLabel={isMr ? 'सूचना श्रेणी' : 'Notice categories'}
+            variant="filters"
+          />
 
           <div
             key={filter}
@@ -154,7 +110,7 @@ export function NoticesPage({ state, lang }: NoticesPageProps) {
             {isMr ? 'महत्त्वाची संकेतस्थळे' : 'Important Gov Links'}
           </h2>
           <div className="flex flex-col gap-2">
-            {GOV_LINKS.map((link) => (
+            {SITE_CONFIG.govLinks.map((link) => (
               <button
                 key={link.name}
                 type="button"

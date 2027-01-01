@@ -27,7 +27,7 @@ flowchart TD
 
     subgraph Cloud["Cloud Services"]
         Mongo[("MongoDB Atlas\nportal_settings · gallery · works\nwards · members · employees\nnotices · tenders · beneficiaries\napplications · grievances · tax_accounts\nadmin_users · admin_sessions (TTL) · audit_logs")]
-        Cloudy[("Cloudinary CDN\nPermanent HTTPS image URLs")]
+        Cloudy[("Cloudinary CDN\n<project>/gallery\n<project>/development-works")]
     end
 
     Public -->|"fetch JSON"| PublicAPI
@@ -64,10 +64,10 @@ sequenceDiagram
     else Valid file
         UI->>API: Send Bearer token + base64 file
         API->>API: Re-verify auth, MIME type, & byte limit (2 MB / 5 MB)
-        API->>CL: Store image on Cloudinary (or doc storage)
+        API->>CL: Store image in <project>/gallery or <project>/development-works
         CL-->>API: Return permanent URL
         API->>DB: Save audit log entry
-        API-->>UI: Return { url, filename, provider, size }
+        API-->>UI: Return { url, filename, provider, folder, size }
     end
 ```
 
@@ -101,14 +101,30 @@ The Express JSON body parser limit is tightened to **`10mb`** to reject oversize
 
 ---
 
-## 3. Reusable Components
+## 3. Cloudinary Per-Project Folder Structure
+
+Every project keeps its own isolated root folder set by `CLOUDINARY_FOLDER` (for example, `katai-gp`), with **strictly allow-listed** subfolders validated on both client and server (`src/utils/uploadLimits.ts`):
+
+```text
+<CLOUDINARY_FOLDER>/
+├── gallery/             # Village Gallery photos (Admin → Gallery)
+└── development-works/   # Development Work photos (Admin → Stats & Works)
+```
+
+Arbitrary folder names or path traversal (`..`, leading/trailing slashes) are rejected with HTTP `400`.
+
+---
+
+## 4. Reusable Components
 
 Located in [`src/components/ui/`](../src/components/ui/):
 
-- **`FileUploadButton.tsx`** — Shared file picker for images and PDFs with built-in format/size limit validation, upload state, and optional size hint.
+- **`PageBanner.tsx`** — Consistent dark navy hero banner with eyebrow, title, subtitle, optional grid overlay, and optional right slot (count badge or search box).
+- **`FilterTabs.tsx`** — Generic tab/filter button strip used on Gallery, Notices, Village Profile, Citizen Services, Contact, and Admin Inbox.
+- **`FileUploadButton.tsx`** — Shared file picker for images and PDFs with built-in format/size validation and allow-listed Cloudinary `folder` support (`gallery` | `development-works`).
 - **`AttachmentBadge.tsx`** — Reusable chip to preview/open and remove uploaded notice documents.
 - **`SectionCardHeader.tsx`** — Consistent title, subtitle, and counter layout across Admin CMS cards.
-- **`EmptyState.tsx`** — Standard empty-list placeholder used across Gallery, Notices, Requests, and Grievances.
+- **`EmptyState.tsx`** — Standard empty-list placeholder used across public pages and Admin CMS.
 
 Additional shared components:
 - `src/components/SafeImage.tsx` — Image wrapper that cleanly resets fallback state when `src` changes.
@@ -116,16 +132,18 @@ Additional shared components:
 
 ---
 
-## 4. Using This Repository as a Template
+## 5. Using This Repository as a Template
 
-1. On GitHub, open your new repository → **Settings → General** → check **Template repository**.
+1. On GitHub, open your repository → **Settings → General** → check **Template repository**.
 2. For each new village/organization, click **Use this template → Create a new repository**.
-3. Copy `.env.example` to `.env` (or add secrets in your hosting platform):
+3. Edit **[`src/config/site.config.ts`](../src/config/site.config.ts)** — single source of truth for village name (EN/MR), region, copyright, RTI office info, school footnote, admin brand, default Cloudinary folder, and official portal links.
+4. Update initial sample records in `src/data/defaultState.ts`, `index.html`, and `metadata.json`.
+5. Copy `.env.example` to `.env` (or add secrets in your hosting platform):
    - `MONGODB_URI` (make sure Atlas **Network Access** allows `0.0.0.0/0`)
-   - `MONGODB_DB_NAME`
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`, `CLOUDINARY_FOLDER`
-4. Replace village defaults in `src/data/defaultState.ts`, `index.html`, and `metadata.json`.
-5. Run `npm install`, `npm run build`, and `npm start`.
+   - `MONGODB_DB_NAME=<new_village_db>`
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`
+   - `CLOUDINARY_FOLDER=<new-village-slug>` (automatically creates `/gallery` and `/development-works`)
+6. Run `npm install`, `npm run build`, and `npm start`.
 
 ---
 

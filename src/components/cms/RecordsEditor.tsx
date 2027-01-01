@@ -8,12 +8,19 @@ import {
   VillageStats,
   WardRecord,
 } from '../../data/types';
+import { SITE_CONFIG } from '../../config/site.config';
+import { SafeImage } from '../SafeImage';
+import { EmptyState } from '../ui/EmptyState';
+import { FileUploadButton, UploadedFileResult } from '../ui/FileUploadButton';
+import { SectionCardHeader } from '../ui/SectionCardHeader';
 
 export type RecordsSection = 'wards' | 'members' | 'employees' | 'budget';
 
 interface RecordsEditorProps {
   section: RecordsSection;
   state: PortalState;
+  adminToken: string;
+  onNotify?: (msg: string, type?: 'success' | 'info') => void;
   onUpdateStats: (stats: VillageStats) => void;
   onAddWard: (ward: WardRecord) => void;
   onUpdateWard: (ward: WardRecord) => void;
@@ -27,9 +34,17 @@ interface RecordsEditorProps {
   onUpdateWork: (work: DevelopmentWork) => void;
 }
 
+interface WorkDraft {
+  status: string;
+  detailLine: string;
+  imageUrl: string;
+}
+
 export function RecordsEditor({
   section,
   state,
+  adminToken,
+  onNotify,
   onUpdateStats,
   onAddWard,
   onUpdateWard,
@@ -43,16 +58,21 @@ export function RecordsEditor({
   onUpdateWork,
 }: RecordsEditorProps) {
   const [statsDraft, setStatsDraft] = useState<VillageStats>(state.stats);
-  const [workDrafts, setWorkDrafts] = useState<Record<string, { status: string; detailLine: string }>>({});
+  const [workDrafts, setWorkDrafts] = useState<Record<string, WorkDraft>>({});
+  const [workUploadError, setWorkUploadError] = useState('');
 
   useEffect(() => {
     setStatsDraft(state.stats);
   }, [state.stats]);
 
   useEffect(() => {
-    const next: Record<string, { status: string; detailLine: string }> = {};
+    const next: Record<string, WorkDraft> = {};
     for (const work of state.works) {
-      next[work.id] = { status: work.status, detailLine: work.detailLine };
+      next[work.id] = {
+        status: work.status,
+        detailLine: work.detailLine,
+        imageUrl: work.imageUrl,
+      };
     }
     setWorkDrafts(next);
   }, [state.works]);
@@ -202,22 +222,18 @@ export function RecordsEditor({
   if (section === 'wards') {
     return (
       <section className="bg-light-surface border border-light-outline-variant rounded-[10px] overflow-hidden">
-        <div className="p-4 border-b border-light-outline-variant flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[15px] font-semibold text-light-primary">Ward Directory</h2>
-            <p className="text-[12px] text-light-on-surface-variant">
-              Add, edit, or remove wards displayed on the public Village &amp; Wards page.
-            </p>
-          </div>
-          <span className="font-mono text-[12px] text-light-outline tabular-nums">
-            {state.wards.length} Wards
-          </span>
+        <div className="p-4 border-b border-light-outline-variant">
+          <SectionCardHeader
+            title="Ward Directory"
+            subtitle="Add, edit, or remove wards displayed on the public Village & Wards page."
+            meta={`${state.wards.length} Wards`}
+          />
         </div>
 
         {state.wards.length === 0 ? (
-          <p className="p-8 text-center text-[13px] text-light-on-surface-variant">
-            No wards added yet. Use the form below to add Ward 01, Ward 02, etc.
-          </p>
+          <div className="p-4">
+            <EmptyState message="No wards added yet. Use the form below to add Ward 01, Ward 02, etc." />
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -416,18 +432,12 @@ export function RecordsEditor({
   if (section === 'members') {
     return (
       <section className="bg-light-surface border border-light-outline-variant rounded-[10px] overflow-hidden">
-        <div className="p-4 border-b border-light-outline-variant flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[15px] font-semibold text-light-primary">
-              Elected Members (Sarpanch &amp; Ward Members)
-            </h2>
-            <p className="text-[12px] text-light-on-surface-variant">
-              Use the pencil icon to update names, roles, wards, or phone numbers.
-            </p>
-          </div>
-          <span className="font-mono text-[12px] text-light-outline tabular-nums">
-            {state.members.length} Total
-          </span>
+        <div className="p-4 border-b border-light-outline-variant">
+          <SectionCardHeader
+            title="Elected Members (Sarpanch & Ward Members)"
+            subtitle="Use the pencil icon to update names, roles, wards, or phone numbers."
+            meta={`${state.members.length} Total`}
+          />
         </div>
 
         <div className="overflow-x-auto">
@@ -621,18 +631,12 @@ export function RecordsEditor({
   if (section === 'employees') {
     return (
       <section className="bg-light-surface border border-light-outline-variant rounded-[10px] overflow-hidden">
-        <div className="p-4 border-b border-light-outline-variant flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[15px] font-semibold text-light-primary">
-              Office Staff &amp; Employees
-            </h2>
-            <p className="text-[12px] text-light-on-surface-variant">
-              Use the pencil icon to update staff names, roles, phone numbers, or emails.
-            </p>
-          </div>
-          <span className="font-mono text-[12px] text-light-outline tabular-nums">
-            {state.employees.length} Staff
-          </span>
+        <div className="p-4 border-b border-light-outline-variant">
+          <SectionCardHeader
+            title="Office Staff & Employees"
+            subtitle="Use the pencil icon to update staff names, roles, phone numbers, or emails."
+            meta={`${state.employees.length} Staff`}
+          />
         </div>
 
         <div className="overflow-x-auto">
@@ -863,33 +867,74 @@ export function RecordsEditor({
       </form>
 
       <section className="bg-light-surface border border-light-outline-variant rounded-[10px] p-5 flex flex-col gap-4">
-        <div>
-          <h2 className="text-[15px] font-semibold text-light-primary">Development Works</h2>
-          <p className="text-[12px] text-light-on-surface-variant">
-            Update status for active village development projects.
-          </p>
-        </div>
+        <SectionCardHeader
+          title="Development Works"
+          subtitle={`Update status, details, or photos (uploaded to Cloudinary ${SITE_CONFIG.cloudinary.subfolders.works}/, max 2 MB each).`}
+          meta={`${state.works.length} Works`}
+        />
+
+        {workUploadError && (
+          <div className="p-3 rounded-[8px] bg-light-error-container text-on-error-container text-[12px]">
+            {workUploadError}
+          </div>
+        )}
+
         {state.works.length === 0 ? (
-          <p className="p-6 text-center text-[13px] text-light-on-surface-variant rounded-[8px] bg-light-surface-container-low border border-light-outline-variant">
-            No development works added yet.
-          </p>
+          <EmptyState compact message="No development works added yet." />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {state.works.map((work) => {
               const draft = workDrafts[work.id] || {
                 status: work.status,
                 detailLine: work.detailLine,
+                imageUrl: work.imageUrl,
               };
               const isDirty =
-                draft.status !== work.status || draft.detailLine !== work.detailLine;
+                draft.status !== work.status ||
+                draft.detailLine !== work.detailLine ||
+                draft.imageUrl !== work.imageUrl;
+
+              const handleWorkPhotoUploaded = (uploaded: UploadedFileResult) => {
+                setWorkUploadError('');
+                setWorkDrafts((prev) => ({
+                  ...prev,
+                  [work.id]: { ...draft, imageUrl: uploaded.url },
+                }));
+                const targetLabel = uploaded.folder
+                  ? `Cloudinary (${uploaded.folder})`
+                  : uploaded.provider === 'cloudinary'
+                    ? 'Cloudinary'
+                    : 'local storage';
+                onNotify?.(`Uploaded to ${targetLabel}. Click Save Work to publish.`);
+              };
+
+              const handleWorkPhotoError = (message: string) => {
+                setWorkUploadError(message);
+                onNotify?.(message, 'info');
+              };
+
               return (
                 <div
                   key={work.id}
-                  className="p-4 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-2"
+                  className="p-4 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-3"
                 >
-                  <p className="text-[13px] font-semibold text-light-on-surface">{work.titleEn}</p>
+                  <div className="flex items-start gap-3">
+                    <SafeImage
+                      src={draft.imageUrl}
+                      alt={work.titleEn}
+                      className="w-16 h-12 rounded-[6px] object-cover border border-light-outline-variant shrink-0 bg-light-surface-container"
+                      fallbackLabel=""
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-semibold text-light-on-surface truncate">
+                        {work.titleEn}
+                      </p>
+                      <p className="text-[11px] text-light-outline mt-0.5">{work.category}</p>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select
+                      aria-label={`Status for ${work.titleEn}`}
                       value={draft.status}
                       onChange={(e) =>
                         setWorkDrafts((prev) => ({
@@ -905,6 +950,7 @@ export function RecordsEditor({
                     </select>
                     <input
                       type="text"
+                      aria-label={`Detail line for ${work.titleEn}`}
                       value={draft.detailLine}
                       onChange={(e) =>
                         setWorkDrafts((prev) => ({
@@ -913,6 +959,31 @@ export function RecordsEditor({
                         }))
                       }
                       className="px-3 py-1.5 rounded-[7px] border border-light-outline-variant bg-light-surface text-[12px]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      aria-label={`Image URL for ${work.titleEn}`}
+                      value={draft.imageUrl}
+                      onChange={(e) =>
+                        setWorkDrafts((prev) => ({
+                          ...prev,
+                          [work.id]: { ...draft, imageUrl: e.target.value },
+                        }))
+                      }
+                      placeholder="Image URL"
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[6px] border border-light-outline-variant bg-light-surface text-[11px] font-mono"
+                    />
+                    <FileUploadButton
+                      adminToken={adminToken}
+                      kind="image"
+                      folder="development-works"
+                      label="Upload Photo"
+                      uploadingLabel="..."
+                      compact
+                      onUploaded={handleWorkPhotoUploaded}
+                      onError={handleWorkPhotoError}
                     />
                   </div>
                   <div className="flex justify-end pt-1">
@@ -924,6 +995,7 @@ export function RecordsEditor({
                           ...work,
                           status: draft.status,
                           detailLine: draft.detailLine.trim(),
+                          imageUrl: draft.imageUrl.trim() || work.imageUrl,
                         })
                       }
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] bg-light-primary text-light-on-primary text-[11px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"

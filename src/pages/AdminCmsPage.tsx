@@ -22,6 +22,7 @@ import {
 import { CommunityManagerPanel } from '../components/cms/CommunityManagerPanel';
 import { NoticesApplicationsPanel } from '../components/cms/NoticesApplicationsPanel';
 import { RecordsEditor } from '../components/cms/RecordsEditor';
+import { SITE_CONFIG } from '../config/site.config';
 import { BackendMode, exportPortalBackup, importPortalBackup } from '../utils/api';
 import {
   AdminUser,
@@ -82,7 +83,7 @@ interface AdminCmsPageProps {
 const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = {
   overview: {
     title: 'Admin Overview',
-    subtitle: 'Quick summary and direct links to manage Katai Gram Panchayat records.',
+    subtitle: `Quick summary and direct links to manage ${SITE_CONFIG.name.en} records.`,
   },
   info: {
     title: 'Office Info',
@@ -162,7 +163,7 @@ export function AdminCmsPage({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `katai-gp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `${SITE_CONFIG.backupFilePrefix}-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -298,9 +299,9 @@ export function AdminCmsPage({
             </div>
             <div>
               <p className="font-headline text-[15px] font-bold text-light-on-primary leading-tight">
-                Katai GP Admin
+                {SITE_CONFIG.admin.title}
               </p>
-              <p className="text-[11px] font-medium text-accent">प्रशासन कक्ष</p>
+              <p className="text-[11px] font-medium text-accent">{SITE_CONFIG.admin.subtitleMr}</p>
             </div>
           </div>
           <button
@@ -666,6 +667,8 @@ export function AdminCmsPage({
             <RecordsEditor
               section={activeSection}
               state={state}
+              adminToken={adminToken}
+              onNotify={onNotify}
               onUpdateStats={onUpdateStats}
               onAddWard={onAddWard}
               onUpdateWard={onUpdateWard}

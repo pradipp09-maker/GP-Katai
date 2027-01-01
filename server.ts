@@ -29,7 +29,15 @@ import {
   verifyPassword,
 } from './server/mongo.ts';
 import { DEFAULT_PORTAL_STATE } from './src/data/defaultState.ts';
-import { UPLOAD_LIMITS } from './src/utils/uploadLimits.ts';
+import {
+  ALLOWED_CLOUDINARY_SUBFOLDERS,
+  DEFAULT_CLOUDINARY_PROJECT_FOLDER,
+  isAllowedCloudinarySubfolder,
+  resolveCloudinaryFolder,
+  sanitizeCloudinaryProjectFolder,
+  UPLOAD_LIMITS,
+  type CloudinarySubfolder,
+} from './src/utils/uploadLimits.ts';
 import type {
   ApplicationStatus,
   CitizenApplication,
@@ -75,10 +83,10 @@ interface CloudinaryConfig {
 }
 
 function getCloudinaryConfig(): CloudinaryConfig | null {
-  const folder = (process.env.CLOUDINARY_FOLDER || 'katai-gp')
-    .trim()
-    .replace(/[^a-zA-Z0-9/_-]+/g, '-')
-    .replace(/^\/+|\/+$/g, '') || 'katai-gp';
+  const folder = sanitizeCloudinaryProjectFolder(
+    process.env.CLOUDINARY_FOLDER || DEFAULT_CLOUDINARY_PROJECT_FOLDER,
+    DEFAULT_CLOUDINARY_PROJECT_FOLDER
+  );
 
   const rawCloudName = (process.env.CLOUDINARY_CLOUD_NAME || '').trim();
   const rawUploadPreset = (process.env.CLOUDINARY_UPLOAD_PRESET || '').trim();
@@ -231,12 +239,14 @@ async function uploadImageToCloudinary(
   buffer: Buffer,
   publicIdBase: string,
   mimeType: string,
-  filename: string
-): Promise<{ url: string; publicId: string }> {
+  filename: string,
+  subfolder: CloudinarySubfolder = 'gallery'
+): Promise<{ url: string; publicId: string; folder: string }> {
   const cfg = getCloudinaryConfig();
   if (!cfg) {
     throw new Error('Cloudinary is not configured.');
   }
+  const targetFolder = resolveCloudinaryFolder(cfg.folder, subfolder);
   const timestamp = Math.floor(Date.now() / 1000);
   const safePublicId = publicIdBase
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
@@ -245,14 +255,14 @@ async function uploadImageToCloudinary(
 
   const form = new FormData();
   form.append('file', new Blob([new Uint8Array(buffer)], { type: mimeType }), filename);
-  form.append('folder', cfg.folder);
+  form.append('folder', targetFolder);
 
   if (cfg.mode === 'unsigned' && cfg.uploadPreset) {
     form.append('upload_preset', cfg.uploadPreset);
     form.append('public_id', safePublicId);
   } else if (cfg.apiKey && cfg.apiSecret) {
     const paramsToSign: Record<string, string> = {
-      folder: cfg.folder,
+      folder: targetFolder,
       overwrite: 'false',
       public_id: safePublicId,
       timestamp: String(timestamp),
@@ -285,7 +295,8 @@ async function uploadImageToCloudinary(
   }
   return {
     url: payload.secure_url,
-    publicId: payload.public_id || `${cfg.folder}/${safePublicId}`,
+    publicId: payload.public_id || `${targetFolder}/${safePublicId}`,
+    folder: targetFolder,
   };
 }
 
@@ -1522,6 +1533,8 @@ async function startServer() {
       res.json({
         cloudinaryConfigured: Boolean(cfg),
         cloudinaryMode: cfg?.mode || 'none',
+        cloudinaryProjectFolder: cfg?.folder || null,
+        cloudinarySubfolders: ALLOWED_CLOUDINARY_SUBFOLDERS,
         mongoDbConfigured: activeBackend === 'mongodb',
         supabaseDbConfigured: activeBackend === 'supabase',
         supabaseStorageConfigured: Boolean(activeBackend === 'supabase' && SUPABASE_STORAGE_BUCKET),
@@ -1571,29 +1584,57 @@ async function startServer() {
             ? (await req.adminClient.from('development_works').select('id, image_url')).data || []
             : previewState.works.map((w) => ({ id: w.id, image_url: w.imageUrl }));
 
-      // Gather unique local image files referenced in DB or sitting in uploads/images/
-      const candidates = new Map<string, { filePath: string; filename: string }>();
+      // Route gallery images into <project>/gallery and work images into <project>/development-works
+      const candidates = new Map<
+        string,
+        { oldUrl: string; subfolder: CloudinarySubfolder; filePath: string; filename: string }
+      >();
       let skippedCount = 0;
 
-      for (const file of listLocalUploadedImages()) {
-        candidates.set(file.url, { filePath: file.filePath, filename: file.filename });
-      }
-      for (const row of [...galleryItems, ...workItems]) {
+      const addCandidate = (url: string, subfolder: CloudinarySubfolder) => {
+        const resolved = resolveLocalImagePath(url);
+        if (!resolved) return;
+        const key = `${subfolder}:${url}`;
+        if (!candidates.has(key)) {
+          candidates.set(key, {
+            oldUrl: url,
+            subfolder,
+            filePath: resolved,
+            filename: path.basename(resolved),
+          });
+        }
+      };
+
+      const referencedLocalUrls = new Set<string>();
+      for (const row of galleryItems) {
         const url = String(row.image_url || '').trim();
         if (!url || isCloudinaryUrl(url)) {
           skippedCount += 1;
           continue;
         }
-        const resolved = resolveLocalImagePath(url);
-        if (resolved && !candidates.has(url)) {
-          candidates.set(url, { filePath: resolved, filename: path.basename(resolved) });
+        referencedLocalUrls.add(url);
+        addCandidate(url, 'gallery');
+      }
+      for (const row of workItems) {
+        const url = String(row.image_url || '').trim();
+        if (!url || isCloudinaryUrl(url)) {
+          skippedCount += 1;
+          continue;
+        }
+        referencedLocalUrls.add(url);
+        addCandidate(url, 'development-works');
+      }
+      for (const file of listLocalUploadedImages()) {
+        if (!referencedLocalUrls.has(file.url)) {
+          addCandidate(file.url, 'gallery');
         }
       }
 
-      const urlMapping = new Map<string, string>();
+      const galleryUrlMapping = new Map<string, string>();
+      const workUrlMapping = new Map<string, string>();
       const failed: { url: string; reason: string }[] = [];
 
-      for (const [oldUrl, info] of candidates.entries()) {
+      for (const info of candidates.values()) {
         try {
           const buffer = await fs.promises.readFile(info.filePath);
           const mimeType = mimeFromFilePath(info.filePath);
@@ -1602,34 +1643,50 @@ async function startServer() {
             .replace(/[^a-zA-Z0-9_-]+/g, '-')
             .replace(/^-+|-+$/g, '')
             .slice(0, 48) || 'photo';
-          const shortHash = crypto.createHash('sha1').update(oldUrl).digest('hex').slice(0, 8);
+          const shortHash = crypto
+            .createHash('sha1')
+            .update(`${info.subfolder}:${info.oldUrl}`)
+            .digest('hex')
+            .slice(0, 8);
           const uploaded = await uploadImageToCloudinary(
             buffer,
             `${baseName}-${shortHash}`,
             mimeType,
-            info.filename
+            info.filename,
+            info.subfolder
           );
-          urlMapping.set(oldUrl, uploaded.url);
+          if (info.subfolder === 'development-works') {
+            workUrlMapping.set(info.oldUrl, uploaded.url);
+          } else {
+            galleryUrlMapping.set(info.oldUrl, uploaded.url);
+          }
         } catch (err) {
           failed.push({
-            url: oldUrl,
+            url: info.oldUrl,
             reason: err instanceof Error ? err.message : 'Upload failed.',
           });
         }
       }
+
+      const uploadedCount = galleryUrlMapping.size + workUrlMapping.size;
+      const cfg = getCloudinaryConfig();
+      const galleryFolderPath = cfg ? resolveCloudinaryFolder(cfg.folder, 'gallery') : 'gallery';
+      const worksFolderPath = cfg
+        ? resolveCloudinaryFolder(cfg.folder, 'development-works')
+        : 'development-works';
 
       let updatedGalleryCount = 0;
       let updatedWorksCount = 0;
 
       if (activeBackend === 'mongodb' && req.mongoDb) {
         for (const item of galleryItems) {
-          const nextUrl = urlMapping.get(String(item.image_url || '').trim());
+          const nextUrl = galleryUrlMapping.get(String(item.image_url || '').trim());
           if (!nextUrl) continue;
           await updateMongoRecord(req.mongoDb, 'gallery', String(item.id), { imageUrl: nextUrl });
           updatedGalleryCount += 1;
         }
         for (const work of workItems) {
-          const nextUrl = urlMapping.get(String(work.image_url || '').trim());
+          const nextUrl = workUrlMapping.get(String(work.image_url || '').trim());
           if (!nextUrl) continue;
           await updateMongoRecord(req.mongoDb, 'works', String(work.id), { imageUrl: nextUrl });
           updatedWorksCount += 1;
@@ -1637,12 +1694,12 @@ async function startServer() {
         await addMongoAudit(
           req.mongoDb,
           'Migrated Images to Cloudinary',
-          `Uploaded ${urlMapping.size} image(s); updated ${updatedGalleryCount} gallery and ${updatedWorksCount} work item(s).`,
+          `Uploaded ${uploadedCount} image(s); updated ${updatedGalleryCount} gallery (${galleryFolderPath}) and ${updatedWorksCount} work item(s) (${worksFolderPath}).`,
           actor
         );
       } else if (activeBackend === 'supabase' && req.adminClient) {
         for (const item of galleryItems) {
-          const nextUrl = urlMapping.get(String(item.image_url || '').trim());
+          const nextUrl = galleryUrlMapping.get(String(item.image_url || '').trim());
           if (!nextUrl) continue;
           const { error } = await req.adminClient
             .from('gallery_items')
@@ -1656,7 +1713,7 @@ async function startServer() {
         }
 
         for (const work of workItems) {
-          const nextUrl = urlMapping.get(String(work.image_url || '').trim());
+          const nextUrl = workUrlMapping.get(String(work.image_url || '').trim());
           if (!nextUrl) continue;
           const { error } = await req.adminClient
             .from('development_works')
@@ -1672,34 +1729,35 @@ async function startServer() {
         await addSupabaseAudit(
           req.adminClient,
           'Migrated Images to Cloudinary',
-          `Uploaded ${urlMapping.size} image(s); updated ${updatedGalleryCount} gallery and ${updatedWorksCount} work item(s).`,
+          `Uploaded ${uploadedCount} image(s); updated ${updatedGalleryCount} gallery (${galleryFolderPath}) and ${updatedWorksCount} work item(s) (${worksFolderPath}).`,
           actor
         );
       } else {
         previewState.gallery = previewState.gallery.map((g) => {
-          const nextUrl = urlMapping.get(g.imageUrl);
+          const nextUrl = galleryUrlMapping.get(g.imageUrl);
           if (!nextUrl) return g;
           updatedGalleryCount += 1;
           return { ...g, imageUrl: nextUrl };
         });
         previewState.works = previewState.works.map((w) => {
-          const nextUrl = urlMapping.get(w.imageUrl);
+          const nextUrl = workUrlMapping.get(w.imageUrl);
           if (!nextUrl) return w;
           updatedWorksCount += 1;
           return { ...w, imageUrl: nextUrl };
         });
         addPreviewAudit(
           'Migrated Images to Cloudinary',
-          `Uploaded ${urlMapping.size} image(s); updated ${updatedGalleryCount} gallery and ${updatedWorksCount} work item(s).`,
+          `Uploaded ${uploadedCount} image(s); updated ${updatedGalleryCount} gallery (${galleryFolderPath}) and ${updatedWorksCount} work item(s) (${worksFolderPath}).`,
           actor
         );
       }
 
       res.json({
-        uploadedCount: urlMapping.size,
+        uploadedCount,
         updatedGalleryCount,
         updatedWorksCount,
         skippedCount,
+        folders: { gallery: galleryFolderPath, works: worksFolderPath },
         failed,
       });
     } catch (err) {
@@ -1710,11 +1768,12 @@ async function startServer() {
 
   // Protected Admin file upload: Cloudinary for images, Supabase Storage for documents/text
   app.post('/api/admin/upload', requireAdmin, async (req: AuthedRequest, res) => {
-    const { kind, filename, mimeType, dataBase64 } = (req.body || {}) as {
+    const { kind, filename, mimeType, dataBase64, folder } = (req.body || {}) as {
       kind?: string;
       filename?: string;
       mimeType?: string;
       dataBase64?: string;
+      folder?: unknown;
     };
     const actor = req.adminUser?.displayName || 'Gramsevak (Admin)';
 
@@ -1722,6 +1781,19 @@ async function startServer() {
       res.status(400).json({ error: 'Upload kind must be "image" or "document".' });
       return;
     }
+
+    // Strict allow-list validation for per-project Cloudinary image subfolders
+    let imageSubfolder: CloudinarySubfolder = 'gallery';
+    if (kind === 'image' && folder !== undefined && folder !== '') {
+      if (!isAllowedCloudinarySubfolder(folder)) {
+        res.status(400).json({
+          error: `Invalid image folder. Allowed folders: ${ALLOWED_CLOUDINARY_SUBFOLDERS.join(', ')}.`,
+        });
+        return;
+      }
+      imageSubfolder = folder;
+    }
+
     if (!dataBase64 || typeof dataBase64 !== 'string') {
       res.status(400).json({ error: 'No file data received.' });
       return;
@@ -1770,15 +1842,18 @@ async function startServer() {
     try {
       let url = '';
       let provider: 'cloudinary' | 'supabase' | 'local' = 'local';
+      let resolvedFolder: string | undefined;
 
       if (kind === 'image' && isCloudinaryConfigured()) {
         const uploaded = await uploadImageToCloudinary(
           buffer,
           `${baseName}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
           safeMime,
-          origName
+          origName,
+          imageSubfolder
         );
         url = uploaded.url;
+        resolvedFolder = uploaded.folder;
         provider = 'cloudinary';
       } else if (
         kind === 'document' &&
@@ -1819,30 +1894,35 @@ async function startServer() {
         provider = 'local';
       }
 
+      const auditDetail = resolvedFolder
+        ? `${origName} (${provider}: ${resolvedFolder})`
+        : `${origName} (${provider})`;
+
       if (activeBackend === 'mongodb' && req.mongoDb) {
         await addMongoAudit(
           req.mongoDb,
           kind === 'image' ? 'Uploaded Image' : 'Uploaded Document',
-          `${origName} (${provider})`,
+          auditDetail,
           actor
         );
       } else if (activeBackend === 'supabase' && req.adminClient) {
         await addSupabaseAudit(
           req.adminClient,
           kind === 'image' ? 'Uploaded Image' : 'Uploaded Document',
-          `${origName} (${provider})`,
+          auditDetail,
           actor
         );
       } else {
         addPreviewAudit(
           kind === 'image' ? 'Uploaded Image' : 'Uploaded Document',
-          `${origName} (${provider})`,
+          auditDetail,
           actor
         );
       }
       res.status(201).json({
         url,
         provider,
+        ...(resolvedFolder ? { folder: resolvedFolder } : {}),
         filename: origName,
         mimeType: safeMime,
         size: buffer.length,
@@ -2563,18 +2643,39 @@ async function startServer() {
       if (collection === 'works') {
         const status = String(body.status || 'In Progress');
         const detailLine = String(body.detailLine || '');
+        const hasImageUrl = typeof body.imageUrl === 'string' && body.imageUrl.trim().length > 0;
+        const sanitizedImageUrl = hasImageUrl ? safeImageUrl(String(body.imageUrl)) : undefined;
+
         if (activeBackend === 'mongodb' && req.mongoDb) {
-          await updateMongoRecord(req.mongoDb, 'works', id, { status, detailLine });
+          await updateMongoRecord(req.mongoDb, 'works', id, {
+            status,
+            detailLine,
+            ...(sanitizedImageUrl ? { imageUrl: sanitizedImageUrl } : {}),
+          });
+          await addMongoAudit(req.mongoDb, 'Updated Work', `${id}: ${status}`, actor);
         } else if (activeBackend === 'supabase' && req.adminClient) {
           const { error } = await req.adminClient
             .from('development_works')
-            .update({ status, detail_line: detailLine })
+            .update({
+              status,
+              detail_line: detailLine,
+              ...(sanitizedImageUrl ? { image_url: sanitizedImageUrl } : {}),
+            })
             .eq('id', id);
           if (error) throw error;
+          await addSupabaseAudit(req.adminClient, 'Updated Work', `${id}: ${status}`, actor);
         } else {
           previewState.works = previewState.works.map((w) =>
-            w.id === id ? { ...w, status, detailLine } : w
+            w.id === id
+              ? {
+                  ...w,
+                  status,
+                  detailLine,
+                  ...(sanitizedImageUrl ? { imageUrl: sanitizedImageUrl } : {}),
+                }
+              : w
           );
+          addPreviewAudit('Updated Work', `${id}: ${status}`, actor);
         }
         res.json({ ok: true });
         return;

@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../config/site.config';
 import { LanguageMode, PageRoute, SiteContent } from '../data/types';
 
 interface PortalFooterProps {
@@ -27,7 +28,7 @@ export function PortalFooter({ content, lang, onNavigate }: PortalFooterProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-5 flex flex-col gap-2">
           <p className="font-headline text-[15px] font-semibold text-accent">
-            {isMr ? 'ग्रामपंचायत कटाई' : 'Katai Gram Panchayat'}
+            {isMr ? SITE_CONFIG.name.mr : SITE_CONFIG.name.en}
           </p>
           <p className="text-[12px] text-light-primary-container tabular-nums">
             {isMr ? content.locationMr : content.locationEn} ·{' '}
@@ -63,8 +64,8 @@ export function PortalFooter({ content, lang, onNavigate }: PortalFooterProps) {
           </p>
           <p className="text-[12px] text-light-primary-container leading-relaxed">
             {isMr
-              ? 'जनगणना २०११ ची आकडेवारी व LGD/UDISE सांकेतांक अधिकृत नोंदींवर आधारित आहेत. कर्मचारी, निधी आणि सूचना अधिकृत ग्रामपंचायत प्रशासकांकडून अद्ययावत केल्या जातात.'
-              : 'Census 2011 demographics and LGD/UDISE codes are verified public records. Staff rosters, works, and notices are updated by authorized Katai GP administrators.'}
+              ? SITE_CONFIG.officialRecordsNote.mr
+              : SITE_CONFIG.officialRecordsNote.en}
           </p>
         </div>
       </div>
@@ -72,9 +73,7 @@ export function PortalFooter({ content, lang, onNavigate }: PortalFooterProps) {
       <div className="border-t border-light-secondary">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-light-primary-container">
           <span>
-            {isMr
-              ? '© २०२६ ग्रामपंचायत कटाई, तालुका भिवंडी, जिल्हा ठाणे.'
-              : '© 2026 Katai Gram Panchayat, Taluka Bhiwandi, District Thane.'}
+            {isMr ? SITE_CONFIG.copyright.mr : SITE_CONFIG.copyright.en}
           </span>
           <span>{isMr ? 'अधिकृत डिजिटल पोर्टल' : 'Official Digital Portal'}</span>
         </div>

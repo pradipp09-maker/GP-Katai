@@ -7,6 +7,59 @@ export const MAX_DOCUMENT_SIZE_BYTES = MAX_DOCUMENT_SIZE_MB * 1024 * 1024;
 export const ALLOWED_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 export const ALLOWED_DOCUMENT_ACCEPT = '.pdf,.doc,.docx,.txt,image/jpeg,image/png,image/webp';
 
+/**
+ * Per-project Cloudinary subfolders.
+ * Strict allow-list prevents arbitrary paths or directory traversal.
+ * Every project uses:
+ *   <CLOUDINARY_FOLDER>/gallery
+ *   <CLOUDINARY_FOLDER>/development-works
+ */
+export type CloudinarySubfolder = 'gallery' | 'development-works';
+
+export const ALLOWED_CLOUDINARY_SUBFOLDERS: readonly CloudinarySubfolder[] = [
+  'gallery',
+  'development-works',
+];
+
+export const DEFAULT_CLOUDINARY_PROJECT_FOLDER = 'katai-gp';
+
+export function isAllowedCloudinarySubfolder(value: unknown): value is CloudinarySubfolder {
+  return (
+    typeof value === 'string' &&
+    ALLOWED_CLOUDINARY_SUBFOLDERS.includes(value as CloudinarySubfolder)
+  );
+}
+
+export function sanitizeCloudinaryProjectFolder(
+  raw: string,
+  fallback = DEFAULT_CLOUDINARY_PROJECT_FOLDER
+): string {
+  const cleaned = String(raw || '')
+    .trim()
+    .split('/')
+    .map((segment) =>
+      segment
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48)
+    )
+    .filter((segment) => segment.length > 0 && segment !== '.' && segment !== '..')
+    .slice(0, 2)
+    .join('/');
+  return cleaned || fallback;
+}
+
+export function resolveCloudinaryFolder(
+  baseProjectFolder: string,
+  subfolder: CloudinarySubfolder = 'gallery'
+): string {
+  const safeBase = sanitizeCloudinaryProjectFolder(baseProjectFolder);
+  const safeSub: CloudinarySubfolder = isAllowedCloudinarySubfolder(subfolder)
+    ? subfolder
+    : 'gallery';
+  return `${safeBase}/${safeSub}`;
+}
+
 export const IMAGE_MIME_TYPES = [
   'image/jpeg',
   'image/jpg',

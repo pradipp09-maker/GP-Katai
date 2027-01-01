@@ -3,6 +3,7 @@ import {
   GrievanceCategory,
   PortalState,
 } from '../data/types';
+import type { CloudinarySubfolder } from './uploadLimits';
 
 export type BackendMode = 'mongodb' | 'supabase' | 'preview';
 
@@ -200,6 +201,8 @@ export async function adminResetPreview(token: string): Promise<{ ok: boolean; d
 export interface StorageStatusResponse {
   cloudinaryConfigured: boolean;
   cloudinaryMode?: 'unsigned' | 'signed' | 'none';
+  cloudinaryProjectFolder?: string | null;
+  cloudinarySubfolders?: readonly string[];
   mongoDbConfigured?: boolean;
   supabaseDbConfigured?: boolean;
   supabaseStorageConfigured: boolean;
@@ -213,6 +216,7 @@ export interface MigrationResult {
   updatedGalleryCount: number;
   updatedWorksCount: number;
   skippedCount: number;
+  folders?: { gallery: string; works: string };
   failed: { url: string; reason: string }[];
 }
 
@@ -258,10 +262,12 @@ export async function importPortalBackup(
 export async function adminUploadFile(
   token: string,
   kind: 'image' | 'document',
-  file: File
+  file: File,
+  folder?: CloudinarySubfolder
 ): Promise<{
   url: string;
   provider?: 'cloudinary' | 'supabase' | 'local';
+  folder?: string;
   filename: string;
   mimeType: string;
   size: number;
@@ -288,6 +294,7 @@ export async function adminUploadFile(
       filename: file.name,
       mimeType: file.type || (kind === 'image' ? 'image/jpeg' : 'application/pdf'),
       dataBase64,
+      ...(kind === 'image' && folder ? { folder } : {}),
     }),
   });
   return parseJson(res);

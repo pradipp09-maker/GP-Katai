@@ -1,0 +1,47 @@
+name: CI Check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check for accidentally committed secrets
+        run: |
+          if grep -rnIE "(mongodb\+srv://[^'\" ]+@|cloudinary://[^'\" ]+@|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})" src/ server.ts server/ docs/ README.md 2>/dev/null; then
+            echo "ERROR: Possible secret detected in tracked files."
+            exit 1
+          fi
+
+      - name: TypeScript type check
+        run: npm run lint
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Verify Node 22 can strip server TypeScript files
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { stripTypeScriptTypes } from 'node:module';
+            for (const f of ['server.ts', 'server/mongo.ts', 'src/utils/uploadLimits.ts']) {
+              stripTypeScriptTypes(fs.readFileSync(f, 'utf8'), { mode: 'strip' });
+              console.log('OK:', f);
+            }
+          "

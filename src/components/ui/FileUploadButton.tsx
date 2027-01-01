@@ -1,18 +1,24 @@
 import { ChangeEvent, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { adminUploadFile } from '../../utils/api';
-import { UPLOAD_LIMITS, validateClientUpload } from '../../utils/uploadLimits';
+import {
+  CloudinarySubfolder,
+  UPLOAD_LIMITS,
+  validateClientUpload,
+} from '../../utils/uploadLimits';
 
 export interface UploadedFileResult {
   url: string;
   filename: string;
   provider?: 'cloudinary' | 'supabase' | 'local';
+  folder?: string;
   size: number;
 }
 
 interface FileUploadButtonProps {
   adminToken: string;
   kind: 'image' | 'document';
+  folder?: CloudinarySubfolder;
   label: string;
   uploadingLabel?: string;
   compact?: boolean;
@@ -24,6 +30,7 @@ interface FileUploadButtonProps {
 export function FileUploadButton({
   adminToken,
   kind,
+  folder,
   label,
   uploadingLabel = 'Uploading...',
   compact = false,
@@ -47,11 +54,12 @@ export function FileUploadButton({
 
     setUploading(true);
     try {
-      const uploaded = await adminUploadFile(adminToken, kind, file);
+      const uploaded = await adminUploadFile(adminToken, kind, file, folder);
       onUploaded({
         url: uploaded.url,
         filename: uploaded.filename,
         provider: uploaded.provider,
+        folder: uploaded.folder,
         size: uploaded.size,
       });
     } catch (err) {

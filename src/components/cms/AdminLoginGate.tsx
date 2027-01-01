@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { SITE_CONFIG } from '../../config/site.config';
 import { AdminUser } from '../../data/types';
 import { BackendMode, loginAdmin, setupPreviewAdmin } from '../../utils/api';
 
@@ -47,14 +48,14 @@ export function AdminLoginGate({
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </div>
           <h1 className="font-headline text-[20px] font-bold">
-            Katai GP Admin
+            {SITE_CONFIG.admin.title}
           </h1>
           <p className="text-[12px] text-light-primary-container">
             {isFirstRunSetup
               ? authMode === 'mongodb'
                 ? 'Create your administrator login for MongoDB Atlas'
                 : 'Create your administrator password for this preview session'
-              : 'Authorized Gram Panchayat Staff Sign-In • प्रशासन कक्ष'}
+              : `Authorized Gram Panchayat Staff Sign-In • ${SITE_CONFIG.admin.subtitleMr}`}
           </p>
         </div>
 
@@ -104,7 +105,7 @@ export function AdminLoginGate({
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="gramsevak@kataigp.gov.in"
+              placeholder={SITE_CONFIG.admin.emailPlaceholder}
               className="px-3.5 py-2 rounded-[8px] border border-light-outline-variant text-[14px] font-normal text-light-on-surface"
             />
           </label>

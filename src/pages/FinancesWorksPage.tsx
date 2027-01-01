@@ -1,5 +1,8 @@
 import { Reveal } from '../components/Reveal';
 import { SafeImage } from '../components/SafeImage';
+import { EmptyState } from '../components/ui/EmptyState';
+import { PageBanner } from '../components/ui/PageBanner';
+import { SITE_CONFIG } from '../config/site.config';
 import { LanguageMode, PortalState } from '../data/types';
 
 interface FinancesWorksPageProps {
@@ -30,25 +33,20 @@ export function FinancesWorksPage({ state, lang }: FinancesWorksPageProps) {
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      {/* Compact Page Banner */}
-      <section className="hero-canvas relative overflow-hidden text-light-on-primary rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative">
-          <p className="text-[11px] font-semibold text-accent tracking-wide">
-            {isMr ? 'ग्रामविकास प्रकल्प' : 'Village Development'}
-          </p>
-          <h1 className="font-headline text-[22px] sm:text-[24px] font-bold leading-snug mt-0.5">
-            {isMr ? 'विकास कामे' : 'Development Works'}
-          </h1>
-          <p className="text-[13px] text-light-primary-container/90 mt-1">
-            {isMr
-              ? 'कटाई ग्रामपंचायतीतील सार्वजनिक पायाभूत सुविधा प्रकल्प व सद्यस्थिती.'
-              : 'Public infrastructure projects and status updates across Katai Gram Panchayat.'}
-          </p>
-        </div>
-        <span className="relative text-[12px] font-mono text-accent shrink-0 tabular-nums">
-          GP LGD: {content.gpCode}
-        </span>
-      </section>
+      <PageBanner
+        eyebrow={isMr ? 'ग्रामविकास प्रकल्प' : 'Village Development'}
+        title={isMr ? 'विकास कामे' : 'Development Works'}
+        subtitle={
+          isMr
+            ? `${SITE_CONFIG.name.mr} मधील सार्वजनिक पायाभूत सुविधा प्रकल्प व सद्यस्थिती.`
+            : `Public infrastructure projects and status updates across ${SITE_CONFIG.name.en}.`
+        }
+        rightSlot={
+          <span className="text-[12px] font-mono text-accent tabular-nums">
+            GP LGD: {content.gpCode}
+          </span>
+        }
+      />
 
       <div className="flex items-center justify-between">
         <h2 className="font-headline text-[16px] font-semibold text-light-primary">
@@ -60,11 +58,13 @@ export function FinancesWorksPage({ state, lang }: FinancesWorksPageProps) {
       </div>
 
       {works.length === 0 ? (
-        <div className="bg-light-surface border border-light-outline-variant rounded-[10px] p-10 text-center text-[13px] text-light-on-surface-variant">
-          {isMr
-            ? 'प्रशासक विभागात नोंद केल्यानंतर विकास कामे येथे दिसतील.'
-            : 'Development works will appear here once added in Admin.'}
-        </div>
+        <EmptyState
+          message={
+            isMr
+              ? 'प्रशासक विभागात नोंद केल्यानंतर विकास कामे येथे दिसतील.'
+              : 'Development works will appear here once added in Admin.'
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
           {works.map((work, idx) => (
@@ -101,9 +101,7 @@ export function FinancesWorksPage({ state, lang }: FinancesWorksPageProps) {
       )}
 
       <p className="text-[12px] text-light-outline pt-2 border-t border-light-outline-variant">
-        {isMr
-          ? 'अधिकृत शासकीय शाळा: जिल्हा परिषद शाळा, कटाई (स्थापना १९५४, UDISE 27210107601).'
-          : 'Verified Public School: Z. P. School, Katai (Est. 1954, UDISE 27210107601).'}
+        {isMr ? SITE_CONFIG.schoolFootnote.mr : SITE_CONFIG.schoolFootnote.en}
       </p>
     </div>
   );

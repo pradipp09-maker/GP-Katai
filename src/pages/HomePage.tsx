@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { SafeImage } from '../components/SafeImage';
+import { SITE_CONFIG } from '../config/site.config';
 import { VILLAGE_IMAGES } from '../data/defaultState';
 import { LanguageMode, PageRoute, PortalState, ServicesTab } from '../data/types';
 
@@ -78,7 +79,7 @@ export function HomePage({ state, lang, onNavigate, onOpenServicesTab }: HomePag
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 flex flex-col gap-5">
             <p className="hero-stagger-1 text-[13px] font-medium text-light-secondary">
-              {isMr ? 'तालुका भिवंडी, जिल्हा ठाणे' : 'Taluka Bhiwandi, District Thane'}
+              {isMr ? SITE_CONFIG.fullRegion.mr : SITE_CONFIG.fullRegion.en}
             </p>
 
             <h1 className="hero-stagger-2 font-display text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.16] font-bold tracking-[-0.025em] text-light-primary text-balance">
@@ -112,14 +113,16 @@ export function HomePage({ state, lang, onNavigate, onOpenServicesTab }: HomePag
             <div className="group overflow-hidden rounded-[8px] bg-light-surface-container aspect-[4/3]">
               <SafeImage
                 src={VILLAGE_IMAGES.hero}
-                alt="Katai Gram Panchayat Office Building"
+                alt={`${SITE_CONFIG.officeBuildingLabel.en} Building`}
                 className="img-zoom w-full h-full object-cover"
-                fallbackLabel="Katai Gram Panchayat Office"
+                fallbackLabel={SITE_CONFIG.officeBuildingLabel.en}
               />
             </div>
             <figcaption className="flex items-center justify-between gap-4 text-[13px] text-light-outline">
               <span>
-                {isMr ? 'ग्रामपंचायत कार्यालय, कटाई' : 'Katai Gram Panchayat Office'}
+                {isMr
+                  ? SITE_CONFIG.officeBuildingLabel.mr
+                  : SITE_CONFIG.officeBuildingLabel.en}
               </span>
               <span className="font-mono text-[12px] tabular-nums shrink-0">
                 PIN {content.pinCode}

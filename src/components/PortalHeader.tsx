@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Landmark, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site.config';
 import { ContactTab, LanguageMode, PageRoute, SiteContent } from '../data/types';
 
 interface PortalHeaderProps {
@@ -144,10 +145,10 @@ export function PortalHeader({
             </div>
             <div className="leading-tight">
               <p className="font-headline text-[14px] sm:text-[15px] font-bold text-light-primary whitespace-nowrap">
-                {lang === 'en' ? 'Katai Gram Panchayat' : 'ग्रामपंचायत कटाई'}
+                {lang === 'en' ? SITE_CONFIG.name.en : SITE_CONFIG.name.mr}
               </p>
               <p className="text-[10px] sm:text-[11px] font-medium text-light-secondary whitespace-nowrap">
-                {lang === 'en' ? 'Tal. Bhiwandi, Dist. Thane' : 'ता. भिवंडी, जि. ठाणे'}
+                {lang === 'en' ? SITE_CONFIG.shortRegion.en : SITE_CONFIG.shortRegion.mr}
               </p>
             </div>
           </button>

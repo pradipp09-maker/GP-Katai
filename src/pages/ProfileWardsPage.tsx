@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Search, UserRound } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage';
+import { FilterTabs } from '../components/ui/FilterTabs';
+import { PageBanner } from '../components/ui/PageBanner';
 import { VILLAGE_IMAGES } from '../data/defaultState';
 import { LanguageMode, PortalState, ProfileTab } from '../data/types';
 
@@ -95,74 +97,51 @@ export function ProfileWardsPage({ state, lang }: ProfileWardsPageProps) {
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      {/* Compact Page Banner */}
-      <section className="hero-canvas relative overflow-hidden text-light-on-primary rounded-[12px] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div
-          className="hero-grid-overlay pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
-        <div className="relative max-w-2xl">
-          <p className="text-[11px] font-semibold text-accent tracking-wide">
-            {isMr
-              ? 'अधिकृत ग्राम नोंदी · जनगणना २०११ व LGD'
-              : 'Official Village Records · Census 2011 & LGD'}
-          </p>
-          <h1 className="font-headline text-[22px] sm:text-[24px] font-bold leading-snug mt-0.5">
-            {isMr
-              ? 'ग्राम प्रोफाइल, प्रभाग, सदस्य व कर्मचारी'
-              : 'Village Profile, Wards, Members & Employees'}
-          </h1>
-          <p className="text-[13px] text-light-primary-container/90 mt-1">
-            {isMr
-              ? 'लोकसंख्या तपशील, प्रभाग निहाय माहिती, निवडून आलेले सदस्य व ग्रामपंचायत कर्मचारी यादी.'
-              : 'Demographics, ward directory, elected representatives, and Gram Panchayat staff roster.'}
-          </p>
-        </div>
-        <div className="relative w-full md:w-72 shrink-0">
-          <Search
-            className="w-4 h-4 text-light-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder={
-              isMr
-                ? 'प्रभाग, सदस्य किंवा कर्मचारी शोधा...'
-                : 'Search ward, member or employee...'
-            }
-            className="w-full pl-9 pr-3.5 py-2.5 rounded-[8px] border border-light-secondary bg-light-surface text-light-on-surface text-[14px]"
-          />
-        </div>
-      </section>
+      <PageBanner
+        showGridOverlay
+        eyebrow={
+          isMr
+            ? 'अधिकृत ग्राम नोंदी · जनगणना २०११ व LGD'
+            : 'Official Village Records · Census 2011 & LGD'
+        }
+        title={
+          isMr
+            ? 'ग्राम प्रोफाइल, प्रभाग, सदस्य व कर्मचारी'
+            : 'Village Profile, Wards, Members & Employees'
+        }
+        subtitle={
+          isMr
+            ? 'लोकसंख्या तपशील, प्रभाग निहाय माहिती, निवडून आलेले सदस्य व ग्रामपंचायत कर्मचारी यादी.'
+            : 'Demographics, ward directory, elected representatives, and Gram Panchayat staff roster.'
+        }
+        rightSlot={
+          <div className="relative w-full md:w-72">
+            <Search
+              className="w-4 h-4 text-light-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder={
+                isMr
+                  ? 'प्रभाग, सदस्य किंवा कर्मचारी शोधा...'
+                  : 'Search ward, member or employee...'
+              }
+              className="w-full pl-9 pr-3.5 py-2.5 rounded-[8px] border border-light-secondary bg-light-surface text-light-on-surface text-[14px]"
+            />
+          </div>
+        }
+      />
 
-      {/* Section Tabs */}
-      <div
-        className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3"
-        role="tablist"
-        aria-label={isMr ? 'ग्राम प्रोफाइल विभाग' : 'Village Profile Sections'}
-      >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-[8px] text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                active
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        items={tabs}
+        activeId={activeTab}
+        onSelect={setActiveTab}
+        ariaLabel={isMr ? 'ग्राम प्रोफाइल विभाग' : 'Village Profile Sections'}
+        variant="tabs"
+      />
 
       {/* Tab 1: About & Population Profile */}
       {activeTab === 'profile' && (

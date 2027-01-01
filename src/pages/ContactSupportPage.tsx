@@ -9,6 +9,9 @@ import {
   Send,
 } from 'lucide-react';
 import { GrievanceDeskTab } from '../components/services/GrievanceDeskTab';
+import { FilterTabs } from '../components/ui/FilterTabs';
+import { PageBanner } from '../components/ui/PageBanner';
+import { SITE_CONFIG } from '../config/site.config';
 import { ContactTab, LanguageMode, PortalState } from '../data/types';
 import { submitCitizenGrievance } from '../utils/api';
 
@@ -100,56 +103,29 @@ export function ContactSupportPage({
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      {/* Compact Page Banner */}
-      <section className="hero-canvas relative overflow-hidden text-light-on-primary rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div
-          className="hero-grid-overlay pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
-        <div className="relative">
-          <p className="text-[11px] font-semibold text-accent tracking-wide">
-            {isMr ? 'नागरी मदत केंद्र' : 'Citizen Helpdesk'}
-          </p>
-          <h1 className="font-headline text-[22px] sm:text-[24px] font-bold leading-snug mt-0.5">
-            {isMr ? 'तक्रार निवारण, अभिप्राय व संपर्क' : 'Grievances, Feedback & Contact'}
-          </h1>
-          <p className="text-[13px] text-light-primary-container/90 mt-1">
-            {isMr
-              ? 'अधिकृत तक्रार पोर्टल दुवे, नागरी अभिप्राय व ग्रामपंचायत संपर्क माहिती.'
-              : 'Official grievance portal links, citizen feedback, and Gram Panchayat contact details.'}
-          </p>
-        </div>
-        <span className="relative text-[12px] font-mono text-accent shrink-0 tabular-nums">
-          {isMr ? `पिन ${content.pinCode}` : `PIN ${content.pinCode}`}
-        </span>
-      </section>
+      <PageBanner
+        showGridOverlay
+        eyebrow={isMr ? 'नागरी मदत केंद्र' : 'Citizen Helpdesk'}
+        title={isMr ? 'तक्रार निवारण, अभिप्राय व संपर्क' : 'Grievances, Feedback & Contact'}
+        subtitle={
+          isMr
+            ? 'अधिकृत तक्रार पोर्टल दुवे, नागरी अभिप्राय व ग्रामपंचायत संपर्क माहिती.'
+            : 'Official grievance portal links, citizen feedback, and Gram Panchayat contact details.'
+        }
+        rightSlot={
+          <span className="text-[12px] font-mono text-accent tabular-nums">
+            {isMr ? `पिन ${content.pinCode}` : `PIN ${content.pinCode}`}
+          </span>
+        }
+      />
 
-      {/* Unified Tabs */}
-      <div
-        className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3"
-        role="tablist"
-        aria-label={isMr ? 'मदत केंद्र विभाग' : 'Helpdesk Sections'}
-      >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onChangeTab(tab.id)}
-              className={`px-4 py-1.5 rounded-[7px] text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                active
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <FilterTabs
+        items={tabs}
+        activeId={activeTab}
+        onSelect={onChangeTab}
+        ariaLabel={isMr ? 'मदत केंद्र विभाग' : 'Helpdesk Sections'}
+        variant="tabs"
+      />
 
       {/* Tab 1: Grievances */}
       {activeTab === 'grievances' && (
@@ -172,7 +148,7 @@ export function ContactSupportPage({
               <p className="text-[12px] text-light-on-surface-variant mt-0.5">
                 {isMr
                   ? 'नागरी सेवा, संकेतस्थळाचा अनुभव व ग्राम सुविधा सुधारण्यासाठी आपला अभिप्राय नोंदवा.'
-                  : 'Help Katai Gram Panchayat improve civic services, website usability, and village facilities.'}
+                  : `Help ${SITE_CONFIG.name.en} improve civic services, website usability, and village facilities.`}
               </p>
             </div>
 
@@ -399,7 +375,9 @@ export function ContactSupportPage({
                       : `PIN ${content.pinCode} · GP LGD ${content.gpCode} · Village LGD ${content.lgdCode}`}
                   </p>
                   <p className="text-[11px] text-light-outline mt-0.5">
-                    {isMr ? 'निर्देशांक: 19.3055° N, 73.0519° E' : 'Coordinates: 19.3055° N, 73.0519° E'}
+                    {isMr
+                      ? `निर्देशांक: ${SITE_CONFIG.coordinates}`
+                      : `Coordinates: ${SITE_CONFIG.coordinates}`}
                   </p>
                 </div>
               </div>
@@ -461,8 +439,8 @@ export function ContactSupportPage({
                 },
                 {
                   role: isMr ? 'तालुका कार्यालय' : 'Block Office',
-                  name: isMr ? 'पंचायत समिती, भिवंडी' : 'Panchayat Samiti, Bhiwandi',
-                  contact: isMr ? 'जिल्हा ठाणे, महाराष्ट्र' : 'District Thane, Maharashtra',
+                  name: isMr ? SITE_CONFIG.blockOffice.mr : SITE_CONFIG.blockOffice.en,
+                  contact: isMr ? SITE_CONFIG.districtState.mr : SITE_CONFIG.districtState.en,
                 },
               ].map((row) => (
                 <div
