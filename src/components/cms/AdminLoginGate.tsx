@@ -7,6 +7,7 @@ import { BackendMode, loginAdmin, setupPreviewAdmin } from '../../utils/api';
 interface AdminLoginGateProps {
   authMode: BackendMode;
   previewClaimed: boolean;
+  apiReachable?: boolean;
   onAuthenticated: (token: string, user: AdminUser, mode: BackendMode) => void;
   onBackToPortal: () => void;
 }
@@ -14,10 +15,12 @@ interface AdminLoginGateProps {
 export function AdminLoginGate({
   authMode,
   previewClaimed,
+  apiReachable = true,
   onAuthenticated,
   onBackToPortal,
 }: AdminLoginGateProps) {
-  const isFirstRunSetup = (authMode === 'mongodb' || authMode === 'preview') && !previewClaimed;
+  const isFirstRunSetup =
+    apiReachable && (authMode === 'mongodb' || authMode === 'preview') && !previewClaimed;
   const [displayName, setDisplayName] = useState('Gramsevak (Admin)');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -66,6 +69,14 @@ export function AdminLoginGate({
             </div>
           )}
 
+          {!apiReachable && (
+            <div className="p-3.5 rounded-[8px] bg-light-error-container text-on-error-container text-[12px] leading-relaxed">
+              Unable to reach the backend API (<span className="font-mono">/api/auth/status</span>).
+              Make sure this deployment includes the <span className="font-mono">api/index.ts</span>{' '}
+              serverless function and <span className="font-mono">vercel.json</span>, then redeploy.
+            </div>
+          )}
+
           {isFirstRunSetup && (
             <div className="p-3.5 rounded-[8px] bg-light-primary-container border border-light-outline-variant text-[12px] text-light-on-primary-container leading-relaxed">
               {authMode === 'mongodb' ? (
@@ -75,9 +86,11 @@ export function AdminLoginGate({
                 </>
               ) : (
                 <>
-                  Database credentials are not configured yet in Settings → Secrets. Set an admin
-                  login below for preview mode, or add <span className="font-mono">MONGODB_URI</span>{' '}
-                  (recommended) or <span className="font-mono">SUPABASE_URL</span> &amp;{' '}
+                  Database credentials are not configured yet in your hosting environment variables
+                  (e.g. Vercel Project Settings → Environment Variables or Settings → Secrets). Set
+                  an admin login below for preview mode, or add{' '}
+                  <span className="font-mono">MONGODB_URI</span> (recommended) or{' '}
+                  <span className="font-mono">SUPABASE_URL</span> &amp;{' '}
                   <span className="font-mono">SUPABASE_ANON_KEY</span> to save records permanently.
                 </>
               )}

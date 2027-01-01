@@ -69,6 +69,7 @@ export default function App() {
   const [state, setState] = useState<PortalState>(DEFAULT_PORTAL_STATE);
   const [backendMode, setBackendMode] = useState<BackendMode>('preview');
   const [previewClaimed, setPreviewClaimed] = useState(false);
+  const [apiReachable, setApiReachable] = useState<boolean>(true);
 
   // Admin auth token stays strictly in React memory (never localStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -117,8 +118,9 @@ export default function App() {
       const status = await fetchAuthStatus();
       setBackendMode(status.mode);
       setPreviewClaimed(status.previewClaimed);
+      setApiReachable(true);
     } catch {
-      // Ignore transient check failure
+      setApiReachable(false);
     }
   }, []);
 
@@ -431,6 +433,7 @@ export default function App() {
           <AdminLoginGate
             authMode={backendMode}
             previewClaimed={previewClaimed}
+            apiReachable={apiReachable}
             onAuthenticated={handleAuthenticated}
             onBackToPortal={() => handleNavigate('home')}
           />

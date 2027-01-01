@@ -179,12 +179,18 @@ function todaySlash(): string {
   return new Date().toLocaleDateString('en-GB');
 }
 
-const UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads');
+const UPLOADS_ROOT = process.env.VERCEL
+  ? path.resolve('/tmp', 'uploads')
+  : path.resolve(process.cwd(), 'uploads');
 const UPLOAD_IMAGES_DIR = path.resolve(UPLOADS_ROOT, 'images');
 const UPLOAD_DOCS_DIR = path.resolve(UPLOADS_ROOT, 'documents');
 const SRC_ASSETS_IMAGES_DIR = path.resolve(process.cwd(), 'src', 'assets', 'images');
-fs.mkdirSync(UPLOAD_IMAGES_DIR, { recursive: true });
-fs.mkdirSync(UPLOAD_DOCS_DIR, { recursive: true });
+try {
+  fs.mkdirSync(UPLOAD_IMAGES_DIR, { recursive: true });
+  fs.mkdirSync(UPLOAD_DOCS_DIR, { recursive: true });
+} catch {
+  // Ignore on read-only environments; real image uploads go directly to Cloudinary
+}
 
 function isCloudinaryUrl(url: string): boolean {
   try {
@@ -905,7 +911,7 @@ const AuthSchema = z.object({
   displayName: z.string().trim().min(2).max(80).optional(),
 });
 
-async function startServer() {
+export function createApiApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -2929,6 +2935,12 @@ async function startServer() {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
+
   // Mount Vite middleware in dev, or serve static dist in production
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -2966,7 +2978,9 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
