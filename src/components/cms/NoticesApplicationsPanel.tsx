@@ -1,12 +1,15 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
-import { Check, FileText, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { FormEvent, useState } from 'react';
+import { Check, FileText, Pencil, Plus, Trash2, X } from 'lucide-react';
 import {
   ApplicationStatus,
   GrievanceStatus,
   NoticeRecord,
   PortalState,
 } from '../../data/types';
-import { adminUploadFile } from '../../utils/api';
+import { AttachmentBadge } from '../ui/AttachmentBadge';
+import { EmptyState } from '../ui/EmptyState';
+import { FileUploadButton, UploadedFileResult } from '../ui/FileUploadButton';
+import { SectionCardHeader } from '../ui/SectionCardHeader';
 
 interface NoticesApplicationsPanelProps {
   state: PortalState;
@@ -40,8 +43,6 @@ export function NoticesApplicationsPanel({
   const [summary, setSummary] = useState('');
   const [documentUrl, setDocumentUrl] = useState('');
   const [documentName, setDocumentName] = useState('');
-  const [uploadingNewDoc, setUploadingNewDoc] = useState(false);
-  const [uploadingEditDoc, setUploadingEditDoc] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [editingNotice, setEditingNotice] = useState<NoticeRecord | null>(null);
   const [remarkDrafts, setRemarkDrafts] = useState<Record<string, string>>({});
@@ -52,42 +53,29 @@ export function NoticesApplicationsPanel({
     { id: 'grievances', label: 'Grievances & Feedback', count: state.grievances.length },
   ];
 
-  const handleDocUpload = async (
-    e: ChangeEvent<HTMLInputElement>,
-    target: 'new' | 'edit'
-  ) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const handleDocUploaded = (uploaded: UploadedFileResult, target: 'new' | 'edit') => {
     setUploadError('');
-    if (target === 'new') setUploadingNewDoc(true);
-    else setUploadingEditDoc(true);
-    try {
-      const uploaded = await adminUploadFile(adminToken, 'document', file);
-      if (target === 'new') {
-        setDocumentUrl(uploaded.url);
-        setDocumentName(uploaded.filename);
-      } else {
-        setEditingNotice((prev) =>
-          prev
-            ? {
-                ...prev,
-                documentUrl: uploaded.url,
-                documentName: uploaded.filename,
-                actionLabel: 'PDF',
-              }
-            : null
-        );
-      }
-      onNotify?.(`Uploaded document: ${uploaded.filename}`);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Document upload failed.';
-      setUploadError(message);
-      onNotify?.(message, 'info');
-    } finally {
-      if (target === 'new') setUploadingNewDoc(false);
-      else setUploadingEditDoc(false);
+    if (target === 'new') {
+      setDocumentUrl(uploaded.url);
+      setDocumentName(uploaded.filename);
+    } else {
+      setEditingNotice((prev) =>
+        prev
+          ? {
+              ...prev,
+              documentUrl: uploaded.url,
+              documentName: uploaded.filename,
+              actionLabel: 'PDF',
+            }
+          : null
+      );
     }
+    onNotify?.(`Uploaded document: ${uploaded.filename}`);
+  };
+
+  const handleDocError = (message: string) => {
+    setUploadError(message);
+    onNotify?.(message, 'info');
   };
 
   const handleCreateNotice = (e: FormEvent) => {
@@ -159,17 +147,14 @@ export function NoticesApplicationsPanel({
       {/* Notices */}
       {subTab === 'notices' && (
         <section className="bg-light-surface border border-light-outline-variant rounded-[10px] p-5 flex flex-col gap-4">
-          <div>
-            <h2 className="text-[15px] font-semibold text-light-primary">Publish Notices</h2>
-            <p className="text-[12px] text-light-on-surface-variant">
-              Add, edit, or delete Gram Sabha announcements and general circulars.
-            </p>
-          </div>
+          <SectionCardHeader
+            title="Publish Notices"
+            subtitle="Add, edit, or delete Gram Sabha announcements and circulars. Attached PDFs/docs are limited to 5 MB."
+            meta={`${state.notices.length} Notices`}
+          />
 
           {state.notices.length === 0 ? (
-            <p className="p-6 text-center text-[13px] text-light-on-surface-variant rounded-[8px] bg-light-surface-container-low border border-light-outline-variant">
-              No notices published yet.
-            </p>
+            <EmptyState compact message="No notices published yet." />
           ) : (
             <div className="divide-y divide-light-outline-variant border border-light-outline-variant rounded-[8px]">
               {state.notices.map((notice) => {
@@ -247,43 +232,28 @@ export function NoticesApplicationsPanel({
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] border border-light-primary bg-light-surface text-[11px] font-semibold text-light-primary cursor-pointer">
-                            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>{uploadingEditDoc ? 'Uploading...' : 'Attach PDF / Doc'}</span>
-                            <input
-                              type="file"
-                              accept=".pdf,.doc,.docx,.txt,image/jpeg,image/png,image/webp"
-                              disabled={uploadingEditDoc}
-                              onChange={(e) => void handleDocUpload(e, 'edit')}
-                              className="sr-only"
-                            />
-                          </label>
+                          <FileUploadButton
+                            adminToken={adminToken}
+                            kind="document"
+                            label="Attach PDF / Doc"
+                            compact
+                            showHint
+                            onUploaded={(res) => handleDocUploaded(res, 'edit')}
+                            onError={handleDocError}
+                          />
                           {editingNotice.documentUrl && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-light-surface border border-light-outline-variant text-[11px] text-light-on-surface">
-                              <FileText className="w-3.5 h-3.5 text-light-secondary" aria-hidden="true" />
-                              <a
-                                href={editingNotice.documentUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hover:underline max-w-[160px] truncate"
-                              >
-                                {editingNotice.documentName || 'Document'}
-                              </a>
-                              <button
-                                type="button"
-                                aria-label="Remove attached document"
-                                onClick={() =>
-                                  setEditingNotice({
-                                    ...editingNotice,
-                                    documentUrl: undefined,
-                                    documentName: undefined,
-                                  })
-                                }
-                                className="text-light-error cursor-pointer"
-                              >
-                                <X className="w-3 h-3" aria-hidden="true" />
-                              </button>
-                            </span>
+                            <AttachmentBadge
+                              url={editingNotice.documentUrl}
+                              name={editingNotice.documentName || 'Document'}
+                              compact
+                              onRemove={() =>
+                                setEditingNotice({
+                                  ...editingNotice,
+                                  documentUrl: undefined,
+                                  documentName: undefined,
+                                })
+                              }
+                            />
                           )}
                         </div>
                         <div className="flex justify-end gap-2">
@@ -418,46 +388,28 @@ export function NoticesApplicationsPanel({
             )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-light-primary bg-light-surface text-[12px] font-semibold text-light-primary hover:bg-light-surface-container cursor-pointer">
-                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{uploadingNewDoc ? 'Uploading...' : 'Upload Document (PDF / Doc)'}</span>
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx,.txt,image/jpeg,image/png,image/webp"
-                    disabled={uploadingNewDoc}
-                    onChange={(e) => void handleDocUpload(e, 'new')}
-                    className="sr-only"
-                  />
-                </label>
+                <FileUploadButton
+                  adminToken={adminToken}
+                  kind="document"
+                  label="Upload Document (PDF / Doc)"
+                  showHint
+                  onUploaded={(res) => handleDocUploaded(res, 'new')}
+                  onError={handleDocError}
+                />
                 {documentUrl && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-light-surface border border-light-outline-variant text-[12px] text-light-on-surface">
-                    <FileText className="w-3.5 h-3.5 text-light-secondary" aria-hidden="true" />
-                    <a
-                      href={documentUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline max-w-[200px] truncate"
-                    >
-                      {documentName || 'Attached Document'}
-                    </a>
-                    <button
-                      type="button"
-                      aria-label="Remove uploaded document"
-                      onClick={() => {
-                        setDocumentUrl('');
-                        setDocumentName('');
-                      }}
-                      className="text-light-error cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </span>
+                  <AttachmentBadge
+                    url={documentUrl}
+                    name={documentName || 'Attached Document'}
+                    onRemove={() => {
+                      setDocumentUrl('');
+                      setDocumentName('');
+                    }}
+                  />
                 )}
               </div>
               <button
                 type="submit"
-                disabled={uploadingNewDoc}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[7px] bg-light-primary text-light-on-primary text-[12px] font-semibold cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[7px] bg-light-primary text-light-on-primary text-[12px] font-semibold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Add Notice
@@ -471,17 +423,16 @@ export function NoticesApplicationsPanel({
       {subTab === 'applications' && (
         <section className="bg-light-surface border border-light-outline-variant rounded-[10px] overflow-hidden">
           <div className="p-4 border-b border-light-outline-variant">
-            <h2 className="text-[15px] font-semibold text-light-primary">
-              Certificate Requests
-            </h2>
-            <p className="text-[12px] text-light-on-surface-variant">
-              Update status so citizens can track progress with their ID.
-            </p>
+            <SectionCardHeader
+              title="Certificate Requests"
+              subtitle="Update status so citizens can track progress with their ID."
+              meta={`${state.applications.length} Total`}
+            />
           </div>
           {state.applications.length === 0 ? (
-            <p className="p-8 text-center text-[13px] text-light-on-surface-variant">
-              No certificate requests submitted yet.
-            </p>
+            <div className="p-4">
+              <EmptyState message="No certificate requests submitted yet." />
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -538,17 +489,16 @@ export function NoticesApplicationsPanel({
       {subTab === 'grievances' && (
         <section className="bg-light-surface border border-light-outline-variant rounded-[10px] overflow-hidden">
           <div className="p-4 border-b border-light-outline-variant">
-            <h2 className="text-[15px] font-semibold text-light-primary">
-              Grievances &amp; Feedback
-            </h2>
-            <p className="text-[12px] text-light-on-surface-variant">
-              Update status and add a short reply visible when citizens check their tracking ID.
-            </p>
+            <SectionCardHeader
+              title="Grievances & Feedback"
+              subtitle="Update status and add a short reply visible when citizens check their tracking ID."
+              meta={`${state.grievances.length} Total`}
+            />
           </div>
           {state.grievances.length === 0 ? (
-            <p className="p-8 text-center text-[13px] text-light-on-surface-variant">
-              No grievances or feedback received yet.
-            </p>
+            <div className="p-4">
+              <EmptyState message="No grievances or feedback received yet." />
+            </div>
           ) : (
             <div className="divide-y divide-light-outline-variant">
               {state.grievances.map((g) => (

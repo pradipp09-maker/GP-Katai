@@ -29,6 +29,7 @@ import {
   verifyPassword,
 } from './server/mongo.ts';
 import { DEFAULT_PORTAL_STATE } from './src/data/defaultState.ts';
+import { UPLOAD_LIMITS } from './src/utils/uploadLimits.ts';
 import type {
   ApplicationStatus,
   CitizenApplication,
@@ -901,7 +902,7 @@ async function startServer() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
-  app.use(express.json({ limit: '25mb' }));
+  app.use(express.json({ limit: '10mb' }));
   app.set('trust proxy', 1);
   app.use('/uploads', express.static(UPLOADS_ROOT, { maxAge: '1d', fallthrough: true }));
 
@@ -1742,13 +1743,13 @@ async function startServer() {
     }
 
     const buffer = Buffer.from(dataBase64, 'base64');
-    const maxBytes = kind === 'image' ? 8 * 1024 * 1024 : 15 * 1024 * 1024;
-    if (!buffer.length || buffer.length > maxBytes) {
+    const limitSpec = UPLOAD_LIMITS[kind];
+    if (!buffer.length || buffer.length > limitSpec.maxBytes) {
       res.status(400).json({
         error:
           kind === 'image'
-            ? 'Image must be between 1 byte and 8 MB.'
-            : 'Document must be between 1 byte and 15 MB.',
+            ? `Image must be between 1 byte and ${limitSpec.maxMb} MB.`
+            : `Document must be between 1 byte and ${limitSpec.maxMb} MB.`,
       });
       return;
     }

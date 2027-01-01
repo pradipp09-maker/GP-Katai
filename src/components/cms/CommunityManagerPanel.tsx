@@ -1,13 +1,15 @@
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
-import { Check, CloudUpload, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { Check, CloudUpload, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { GalleryCategory, GalleryItem, PortalState } from '../../data/types';
 import {
-  adminUploadFile,
   fetchAdminStorageStatus,
   migrateImagesToCloudinary,
   StorageStatusResponse,
 } from '../../utils/api';
 import { SafeImage } from '../SafeImage';
+import { EmptyState } from '../ui/EmptyState';
+import { FileUploadButton, UploadedFileResult } from '../ui/FileUploadButton';
+import { SectionCardHeader } from '../ui/SectionCardHeader';
 
 interface CommunityManagerPanelProps {
   state: PortalState;
@@ -41,8 +43,6 @@ export function CommunityManagerPanel({
   const [galCategory, setGalCategory] = useState<GalleryCategory>('Gram Sabha');
   const [galUrl, setGalUrl] = useState('');
   const [galCaption, setGalCaption] = useState('');
-  const [uploadingNew, setUploadingNew] = useState(false);
-  const [uploadingEdit, setUploadingEdit] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [editingPhoto, setEditingPhoto] = useState<GalleryItem | null>(null);
   const [storageStatus, setStorageStatus] = useState<StorageStatusResponse | null>(null);
@@ -82,37 +82,24 @@ export function CommunityManagerPanel({
     }
   };
 
-  const handleFileUpload = async (
-    e: ChangeEvent<HTMLInputElement>,
-    target: 'new' | 'edit'
-  ) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const handleUploaded = (uploaded: UploadedFileResult, target: 'new' | 'edit') => {
     setUploadError('');
-    if (target === 'new') setUploadingNew(true);
-    else setUploadingEdit(true);
-    try {
-      const uploaded = await adminUploadFile(adminToken, 'image', file);
-      if (target === 'new') {
-        setGalUrl(uploaded.url);
-        if (!galTitleEn.trim()) {
-          setGalTitleEn(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
-        }
-      } else {
-        setEditingPhoto((prev) => (prev ? { ...prev, imageUrl: uploaded.url } : null));
+    if (target === 'new') {
+      setGalUrl(uploaded.url);
+      if (!galTitleEn.trim()) {
+        setGalTitleEn(uploaded.filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
       }
-      const targetLabel = uploaded.provider === 'cloudinary' ? 'Cloudinary' : 'local storage';
-      onNotify?.(`Uploaded to ${targetLabel}: ${uploaded.filename}`);
-      await loadStorageStatus();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Image upload failed.';
-      setUploadError(message);
-      onNotify?.(message, 'info');
-    } finally {
-      if (target === 'new') setUploadingNew(false);
-      else setUploadingEdit(false);
+    } else {
+      setEditingPhoto((prev) => (prev ? { ...prev, imageUrl: uploaded.url } : null));
     }
+    const targetLabel = uploaded.provider === 'cloudinary' ? 'Cloudinary' : 'local storage';
+    onNotify?.(`Uploaded to ${targetLabel}: ${uploaded.filename}`);
+    void loadStorageStatus();
+  };
+
+  const handleUploadError = (message: string) => {
+    setUploadError(message);
+    onNotify?.(message, 'info');
   };
 
   const handleGallerySubmit = (e: FormEvent) => {
@@ -146,24 +133,17 @@ export function CommunityManagerPanel({
 
   return (
     <section className="bg-light-surface border border-light-outline-variant rounded-[10px] p-5 flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-semibold text-light-primary">Photo Gallery</h2>
-          <p className="text-[12px] text-light-on-surface-variant">
-            Upload image files directly or paste an image URL to display on the public Gallery page.
-          </p>
-        </div>
-        <span className="font-mono text-[12px] text-light-outline tabular-nums">
-          {state.gallery.length} Photos
-        </span>
-      </div>
+      <SectionCardHeader
+        title="Photo Gallery"
+        subtitle="Upload image files directly (max 2 MB each) or paste an image URL to display on the public Gallery page."
+        meta={`${state.gallery.length} Photos`}
+      />
 
       {storageStatus && (
         <div className="px-3.5 py-2.5 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="text-[12px] text-light-on-surface-variant leading-relaxed">
             <span className="font-semibold text-light-primary">
-              Images:{' '}
-              {storageStatus.cloudinaryConfigured ? 'Cloudinary' : 'Local storage'}
+              Images: {storageStatus.cloudinaryConfigured ? 'Cloudinary' : 'Local storage'}
             </span>
             {' · '}
             <span className="font-semibold text-light-primary">
@@ -204,9 +184,10 @@ export function CommunityManagerPanel({
       )}
 
       {state.gallery.length === 0 ? (
-        <p className="p-6 text-center text-[13px] text-light-on-surface-variant rounded-[8px] bg-light-surface-container-low border border-light-outline-variant">
-          No photos added yet. Use the form below to upload or add your first photo.
-        </p>
+        <EmptyState
+          compact
+          message="No photos added yet. Use the form below to upload or add your first photo."
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {state.gallery.map((g) => {
@@ -253,17 +234,15 @@ export function CommunityManagerPanel({
                       }
                       className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[6px] border border-light-outline-variant bg-light-surface text-[12px]"
                     />
-                    <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-light-outline-variant bg-light-surface text-[11px] font-semibold text-light-primary cursor-pointer shrink-0">
-                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{uploadingEdit ? '...' : 'File'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingEdit}
-                        onChange={(e) => void handleFileUpload(e, 'edit')}
-                        className="sr-only"
-                      />
-                    </label>
+                    <FileUploadButton
+                      adminToken={adminToken}
+                      kind="image"
+                      label="File"
+                      uploadingLabel="..."
+                      compact
+                      onUploaded={(res) => handleUploaded(res, 'edit')}
+                      onError={handleUploadError}
+                    />
                   </div>
                   <input
                     type="text"
@@ -349,17 +328,14 @@ export function CommunityManagerPanel({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[13px] font-semibold text-light-primary">Add New Photo</p>
-          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-light-primary bg-light-surface text-[12px] font-semibold text-light-primary hover:bg-light-surface-container cursor-pointer">
-            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{uploadingNew ? 'Uploading...' : 'Upload Image File'}</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              disabled={uploadingNew}
-              onChange={(e) => void handleFileUpload(e, 'new')}
-              className="sr-only"
-            />
-          </label>
+          <FileUploadButton
+            adminToken={adminToken}
+            kind="image"
+            label="Upload Image File"
+            showHint
+            onUploaded={(res) => handleUploaded(res, 'new')}
+            onError={handleUploadError}
+          />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -399,8 +375,7 @@ export function CommunityManagerPanel({
           />
           <button
             type="submit"
-            disabled={uploadingNew}
-            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-[7px] bg-light-primary text-light-on-primary text-[12px] font-semibold cursor-pointer whitespace-nowrap disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-[7px] bg-light-primary text-light-on-primary text-[12px] font-semibold cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Add Photo
