@@ -1,6 +1,0 @@
-{
-  "summary": "Implementation plan to enhance the existing Katai Gram Panchayat portal with five gpinfo.org-inspired features (progress trackers, categorized photo gallery, tax dues lookup & receipts, scheme beneficiaries & tenders, and citizen grievance desk) plus a Supabase PostgreSQL backend and admin-only authentication—preserving the current visual design.",
-  "updatedAt": "2026-12-19T08:00:01.528654652Z",
-  "requestFeedback": true,
-  "userFacing": true
-}
