@@ -11,7 +11,7 @@ export function Toast({ message, type = 'success', onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-[60] max-w-sm bg-light-primary text-light-on-primary border border-accent rounded-md shadow-lg px-4 py-3 flex items-center gap-3"
+      className="fixed bottom-5 right-5 z-[60] max-w-sm bg-light-primary text-light-on-primary border border-accent/80 rounded-[10px] shadow-xl px-4 py-3 flex items-center gap-3 toast-enter"
     >
       {type === 'success' ? (
         <CheckCircle2 className="w-5 h-5 text-accent shrink-0" aria-hidden="true" />

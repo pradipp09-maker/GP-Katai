@@ -119,17 +119,17 @@ export function PortalHeader({
                 setMobileMenuOpen(false);
                 onNavigate('admin');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-accent text-on-accent text-[11px] font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-accent text-on-accent text-[11px] font-semibold hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Admin</span>
+              <span>{lang === 'mr' ? 'प्रशासन' : 'Admin'}</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Sticky Primary Header & Clean Single-Row Menubar */}
-      <header className="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant shadow-sm">
+      <header className="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline-variant/80 shadow-[0_1px_12px_-4px_rgba(18,52,90,0.08)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
           <button
             type="button"
@@ -147,7 +147,7 @@ export function PortalHeader({
                 {lang === 'en' ? 'Katai Gram Panchayat' : 'ग्रामपंचायत कटाई'}
               </p>
               <p className="text-[10px] sm:text-[11px] font-medium text-light-secondary whitespace-nowrap">
-                {lang === 'en' ? 'Tal. Bhiwandi, Dist. Thane' : 'Katai GP · Bhiwandi'}
+                {lang === 'en' ? 'Tal. Bhiwandi, Dist. Thane' : 'ता. भिवंडी, जि. ठाणे'}
               </p>
             </div>
           </button>
@@ -161,10 +161,10 @@ export function PortalHeader({
                   key={item.key}
                   type="button"
                   onClick={() => handleItemClick(item)}
-                  className={`px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                  className={`nav-link btn-tactile px-2.5 py-2 text-[12px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-light-primary text-light-on-primary'
-                      : 'text-light-on-surface hover:bg-light-surface-container'
+                      ? 'nav-link-active text-light-primary font-semibold'
+                      : 'text-light-on-surface-variant hover:text-light-primary'
                   }`}
                 >
                   {item.label}
@@ -186,7 +186,7 @@ export function PortalHeader({
             ) : (
               <Menu className="w-4 h-4" aria-hidden="true" />
             )}
-            <span>Menu</span>
+            <span>{lang === 'mr' ? 'मेनू' : 'Menu'}</span>
           </button>
         </div>
 
@@ -194,7 +194,7 @@ export function PortalHeader({
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile Navigation"
-            className="lg:hidden px-4 sm:px-6 pb-3 pt-2 border-t border-light-outline-variant grid grid-cols-2 sm:grid-cols-3 gap-2 bg-light-surface"
+            className="lg:hidden drawer-enter px-4 sm:px-6 pb-3 pt-2 border-t border-light-outline-variant grid grid-cols-2 sm:grid-cols-3 gap-2 bg-light-surface"
           >
             {navItems.map((item) => {
               const isActive = isItemActive(item);
@@ -221,7 +221,7 @@ export function PortalHeader({
               }}
               className="sm:hidden px-3 py-2 rounded-[7px] text-left text-[12px] font-semibold bg-accent text-on-accent cursor-pointer"
             >
-              Admin
+              {lang === 'mr' ? 'प्रशासन' : 'Admin'}
             </button>
           </nav>
         )}

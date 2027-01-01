@@ -1,12 +1,12 @@
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { AdminUser } from '../../data/types';
-import { loginAdmin, setupPreviewAdmin } from '../../utils/api';
+import { BackendMode, loginAdmin, setupPreviewAdmin } from '../../utils/api';
 
 interface AdminLoginGateProps {
-  authMode: 'supabase' | 'preview';
+  authMode: BackendMode;
   previewClaimed: boolean;
-  onAuthenticated: (token: string, user: AdminUser, mode: 'supabase' | 'preview') => void;
+  onAuthenticated: (token: string, user: AdminUser, mode: BackendMode) => void;
   onBackToPortal: () => void;
 }
 
@@ -16,7 +16,7 @@ export function AdminLoginGate({
   onAuthenticated,
   onBackToPortal,
 }: AdminLoginGateProps) {
-  const isFirstRunSetup = authMode === 'preview' && !previewClaimed;
+  const isFirstRunSetup = (authMode === 'mongodb' || authMode === 'preview') && !previewClaimed;
   const [displayName, setDisplayName] = useState('Gramsevak (Admin)');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,7 +51,9 @@ export function AdminLoginGate({
           </h1>
           <p className="text-[12px] text-light-primary-container">
             {isFirstRunSetup
-              ? 'Create your administrator password for this preview session'
+              ? authMode === 'mongodb'
+                ? 'Create your administrator login for MongoDB Atlas'
+                : 'Create your administrator password for this preview session'
               : 'Authorized Gram Panchayat Staff Sign-In • प्रशासन कक्ष'}
           </p>
         </div>
@@ -65,11 +67,19 @@ export function AdminLoginGate({
 
           {isFirstRunSetup && (
             <div className="p-3.5 rounded-[8px] bg-light-primary-container border border-light-outline-variant text-[12px] text-light-on-primary-container leading-relaxed">
-              Supabase credentials are not configured yet in Settings → Secrets. Set an admin
-              login below to manage records in preview mode, or add{' '}
-              <span className="font-mono">SUPABASE_URL</span> and{' '}
-              <span className="font-mono">SUPABASE_ANON_KEY</span> to connect your live Supabase
-              database (no service role key required).
+              {authMode === 'mongodb' ? (
+                <>
+                  MongoDB Atlas is connected. Set your first administrator email and password below
+                  to secure the CMS (stored as a salted password hash in MongoDB).
+                </>
+              ) : (
+                <>
+                  Database credentials are not configured yet in Settings → Secrets. Set an admin
+                  login below for preview mode, or add <span className="font-mono">MONGODB_URI</span>{' '}
+                  (recommended) or <span className="font-mono">SUPABASE_URL</span> &amp;{' '}
+                  <span className="font-mono">SUPABASE_ANON_KEY</span> to save records permanently.
+                </>
+              )}
             </div>
           )}
 

@@ -43,10 +43,19 @@ export function RecordsEditor({
   onUpdateWork,
 }: RecordsEditorProps) {
   const [statsDraft, setStatsDraft] = useState<VillageStats>(state.stats);
+  const [workDrafts, setWorkDrafts] = useState<Record<string, { status: string; detailLine: string }>>({});
 
   useEffect(() => {
     setStatsDraft(state.stats);
   }, [state.stats]);
+
+  useEffect(() => {
+    const next: Record<string, { status: string; detailLine: string }> = {};
+    for (const work of state.works) {
+      next[work.id] = { status: work.status, detailLine: work.detailLine };
+    }
+    setWorkDrafts(next);
+  }, [state.works]);
 
   const [newWardNo, setNewWardNo] = useState('');
   const [newWardArea, setNewWardArea] = useState('');
@@ -866,31 +875,66 @@ export function RecordsEditor({
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {state.works.map((work) => (
-              <div
-                key={work.id}
-                className="p-4 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-2"
-              >
-                <p className="text-[13px] font-semibold text-light-on-surface">{work.titleEn}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select
-                    value={work.status}
-                    onChange={(e) => onUpdateWork({ ...work, status: e.target.value })}
-                    className="px-3 py-1.5 rounded-[7px] border border-light-outline-variant bg-light-surface text-[12px]"
-                  >
-                    <option value="Completed">Completed</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Planned">Planned</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={work.detailLine}
-                    onChange={(e) => onUpdateWork({ ...work, detailLine: e.target.value })}
-                    className="px-3 py-1.5 rounded-[7px] border border-light-outline-variant bg-light-surface text-[12px]"
-                  />
+            {state.works.map((work) => {
+              const draft = workDrafts[work.id] || {
+                status: work.status,
+                detailLine: work.detailLine,
+              };
+              const isDirty =
+                draft.status !== work.status || draft.detailLine !== work.detailLine;
+              return (
+                <div
+                  key={work.id}
+                  className="p-4 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-2"
+                >
+                  <p className="text-[13px] font-semibold text-light-on-surface">{work.titleEn}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select
+                      value={draft.status}
+                      onChange={(e) =>
+                        setWorkDrafts((prev) => ({
+                          ...prev,
+                          [work.id]: { ...draft, status: e.target.value },
+                        }))
+                      }
+                      className="px-3 py-1.5 rounded-[7px] border border-light-outline-variant bg-light-surface text-[12px]"
+                    >
+                      <option value="Completed">Completed</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Planned">Planned</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={draft.detailLine}
+                      onChange={(e) =>
+                        setWorkDrafts((prev) => ({
+                          ...prev,
+                          [work.id]: { ...draft, detailLine: e.target.value },
+                        }))
+                      }
+                      className="px-3 py-1.5 rounded-[7px] border border-light-outline-variant bg-light-surface text-[12px]"
+                    />
+                  </div>
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      disabled={!isDirty}
+                      onClick={() =>
+                        onUpdateWork({
+                          ...work,
+                          status: draft.status,
+                          detailLine: draft.detailLine.trim(),
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[7px] bg-light-primary text-light-on-primary text-[11px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      Save Work
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

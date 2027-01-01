@@ -40,6 +40,7 @@ import {
   adminDeleteRecord,
   adminPatchRecord,
   adminSaveSite,
+  BackendMode,
   fetchAdminOverview,
   fetchAuthStatus,
   fetchPublicPortal,
@@ -66,7 +67,7 @@ function parseHashRoute(): { page: PageRoute; contactTab?: ContactTab } {
 
 export default function App() {
   const [state, setState] = useState<PortalState>(DEFAULT_PORTAL_STATE);
-  const [backendMode, setBackendMode] = useState<'supabase' | 'preview'>('preview');
+  const [backendMode, setBackendMode] = useState<BackendMode>('preview');
   const [previewClaimed, setPreviewClaimed] = useState(false);
 
   // Admin auth token stays strictly in React memory (never localStorage)
@@ -127,6 +128,10 @@ export default function App() {
   }, [refreshPublicPortal, refreshAuthStatus]);
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHashRoute();
       setCurrentPage(parsed.page);
@@ -145,6 +150,9 @@ export default function App() {
   const handleNavigate = useCallback(
     (page: PageRoute, sectionId?: string) => {
       setCurrentPage(page);
+      if (page === 'contact') {
+        setContactTab('contact');
+      }
       if (window.location.hash !== `#${page}`) {
         window.history.pushState(null, '', `#${page}`);
       }
@@ -190,7 +198,7 @@ export default function App() {
   const handleAuthenticated = async (
     token: string,
     user: AdminUser,
-    mode: 'supabase' | 'preview'
+    mode: BackendMode
   ) => {
     setAdminToken(token);
     setAdminUser(user);
@@ -332,12 +340,15 @@ export default function App() {
   };
 
   const handleUpdateWork = (work: DevelopmentWork) => {
-    void runAdminMutation(async (token) => {
-      await adminPatchRecord(token, 'works', work.id, {
-        status: work.status,
-        detailLine: work.detailLine,
-      });
-    });
+    void runAdminMutation(
+      async (token) => {
+        await adminPatchRecord(token, 'works', work.id, {
+          status: work.status,
+          detailLine: work.detailLine,
+        });
+      },
+      'Work status updated.'
+    );
   };
 
   const handleAddNotice = (notice: NoticeRecord) => {
@@ -451,6 +462,7 @@ export default function App() {
             onAddGalleryItem={handleAddGalleryItem}
             onUpdateGalleryItem={handleUpdateGalleryItem}
             onDeleteGalleryItem={handleDeleteGalleryItem}
+            onRefreshData={() => refreshAdminOverview(adminToken)}
           />
         )
       ) : (
@@ -465,40 +477,43 @@ export default function App() {
             onOpenContactTab={handleOpenContactTab}
           />
           <main className="flex-1">
-            {currentPage === 'home' && (
-              <HomePage
-                state={state}
-                lang={lang}
-                onNavigate={handleNavigate}
-                onOpenServicesTab={handleOpenServicesTab}
-                onNotify={notify}
-              />
-            )}
-            {currentPage === 'profile' && <ProfileWardsPage state={state} lang={lang} />}
-            {currentPage === 'services' && (
-              <CitizenServicesPage
-                state={state}
-                activeTab={servicesTab}
-                onChangeTab={setServicesTab}
-                onNotify={notify}
-              />
-            )}
-            {currentPage === 'finances' && <FinancesWorksPage state={state} lang={lang} />}
-            {currentPage === 'gallery' && <GalleryPage gallery={state.gallery} lang={lang} />}
-            {currentPage === 'notices' && (
-              <NoticesPage state={state} lang={lang} onNotify={notify} />
-            )}
-            {currentPage === 'contact' && (
-              <ContactSupportPage
-                state={state}
-                lang={lang}
-                activeTab={contactTab}
-                onChangeTab={(tab) => handleOpenContactTab(tab)}
-                onNotify={notify}
-              />
-            )}
+            <div key={currentPage} className="page-enter">
+              {currentPage === 'home' && (
+                <HomePage
+                  state={state}
+                  lang={lang}
+                  onNavigate={handleNavigate}
+                  onOpenServicesTab={handleOpenServicesTab}
+                  onNotify={notify}
+                />
+              )}
+              {currentPage === 'profile' && <ProfileWardsPage state={state} lang={lang} />}
+              {currentPage === 'services' && (
+                <CitizenServicesPage
+                  state={state}
+                  lang={lang}
+                  activeTab={servicesTab}
+                  onChangeTab={setServicesTab}
+                  onNotify={notify}
+                />
+              )}
+              {currentPage === 'finances' && <FinancesWorksPage state={state} lang={lang} />}
+              {currentPage === 'gallery' && <GalleryPage gallery={state.gallery} lang={lang} />}
+              {currentPage === 'notices' && (
+                <NoticesPage state={state} lang={lang} onNotify={notify} />
+              )}
+              {currentPage === 'contact' && (
+                <ContactSupportPage
+                  state={state}
+                  lang={lang}
+                  activeTab={contactTab}
+                  onChangeTab={(tab) => handleOpenContactTab(tab)}
+                  onNotify={notify}
+                />
+              )}
+            </div>
           </main>
-          <PortalFooter content={state.content} onNavigate={handleNavigate} />
+          <PortalFooter content={state.content} lang={lang} onNavigate={handleNavigate} />
         </>
       )}
 

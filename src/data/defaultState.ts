@@ -1,4 +1,4 @@
-import { PortalState } from './types';
+import type { PortalState } from './types.ts';
 
 export const VILLAGE_IMAGES = {
   hero: '/src/assets/images/village_hero_1797666449871.jpg',

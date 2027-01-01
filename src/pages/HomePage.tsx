@@ -1,20 +1,5 @@
-import {
-  ArrowRight,
-  Baby,
-  BadgeCheck,
-  BarChart3,
-  Bell,
-  Building2,
-  ChevronRight,
-  ClipboardCheck,
-  FileText,
-  GraduationCap,
-  Image as ImageIcon,
-  Map as MapIcon,
-  Scale,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Reveal } from '../components/Reveal';
 import { SafeImage } from '../components/SafeImage';
 import { VILLAGE_IMAGES } from '../data/defaultState';
 import { LanguageMode, PageRoute, PortalState, ServicesTab } from '../data/types';
@@ -28,417 +13,301 @@ interface HomePageProps {
 }
 
 export function HomePage({ state, lang, onNavigate, onOpenServicesTab }: HomePageProps) {
-  const { content, stats, members, gallery, notices, works } = state;
+  const { content, stats, members, works } = state;
   const sarpanch = members.find((m) => m.role === 'Sarpanch') || members[0];
-  const deputy = members.find((m) => m.role === 'Deputy Sarpanch');
   const gramsevak = state.employees.find((e) => e.designation.toLowerCase().includes('gramsevak'));
 
-  const showMr = lang === 'both' || lang === 'mr';
-  const showEn = lang === 'both' || lang === 'en';
+  const isMr = lang === 'mr';
+  const featuredWorks = works.slice(0, 3);
 
-  const serviceCards: {
+  const keyFacts = [
+    {
+      label: isMr ? 'लोकसंख्या (२०११)' : 'Population (2011)',
+      value: stats.totalPopulation,
+    },
+    {
+      label: isMr ? 'कुटुंबे व प्रभाग' : 'Households & Wards',
+      value: stats.householdsAndWards,
+    },
+    {
+      label: isMr ? 'जिल्हा परिषद शाळा' : 'Public Schools',
+      value: stats.schoolsAndAnganwadi,
+    },
+    {
+      label: isMr ? 'एकूण क्षेत्रफळ' : 'Total Area',
+      value: stats.totalArea,
+    },
+  ];
+
+  const services: {
     id: string;
-    icon: typeof Baby;
     title: string;
     desc: string;
     tab: ServicesTab;
   }[] = [
     {
-      id: 'srv-crs',
-      icon: Baby,
-      title: lang === 'mr' ? 'जन्म / मृत्यू प्रमाणपत्र' : 'Certificates',
-      desc: 'Birth, death, and residence requests.',
+      id: 'certificates',
+      title: isMr ? 'जन्म, मृत्यू व रहिवासी दाखले' : 'Birth, Death & Residence Certificates',
+      desc: isMr
+        ? 'सीआरएस आणि आपले सरकार या अधिकृत संकेतस्थळांवर थेट अर्ज करा.'
+        : 'Official CRS and Aaple Sarkar portals for digital certificates.',
       tab: 'certificates',
     },
     {
-      id: 'srv-forms',
-      icon: ClipboardCheck,
-      title: lang === 'mr' ? 'स्वयंघोषणापत्रे' : 'Declarations',
-      desc: 'Printable Marathi + English blank forms.',
+      id: 'declarations',
+      title: isMr ? 'स्वयंघोषणापत्रे' : 'Self Declarations',
+      desc: isMr
+        ? 'रहिवासी व शौचालय स्वयंघोषणापत्र संबंधित अधिकृत पोर्टल व कार्यालयीन माहिती.'
+        : 'Related government portals and Gram Panchayat office guidance.',
       tab: 'declarations',
     },
     {
-      id: 'srv-rti',
-      icon: Scale,
-      title: lang === 'mr' ? 'माहिती अधिकार' : 'RTI Information',
-      desc: 'PIO disclosures and proactive checklists.',
+      id: 'rti',
+      title: isMr ? 'माहितीचा अधिकार (RTI)' : 'Right to Information (RTI)',
+      desc: isMr
+        ? 'जन माहिती अधिकारी तपशील आणि महाराष्ट्र ऑनलाइन RTI पोर्टल.'
+        : 'PIO details and official Maharashtra RTI Online portal.',
       tab: 'rti',
     },
   ];
 
-  const portalSections: {
-    page: PageRoute;
-    icon: typeof Wallet;
-    title: string;
-    meta: string;
-    desc: string;
-  }[] = [
-    {
-      page: 'finances',
-      icon: Wallet,
-      title: lang === 'mr' ? 'विकास कामे' : 'Development Works',
-      meta: `${works.length} Works`,
-      desc: 'Public village infrastructure projects and status updates.',
-    },
-    {
-      page: 'gallery',
-      icon: ImageIcon,
-      title: lang === 'mr' ? 'छायाचित्र दालन' : 'Photo Gallery',
-      meta: `${gallery.length} Photos`,
-      desc: 'Categorized archive of Gram Sabha, Mahila Sabha, drives, and works.',
-    },
-    {
-      page: 'notices',
-      icon: Bell,
-      title: lang === 'mr' ? 'सूचना व ग्रामसभा' : 'Notices & Gram Sabha',
-      meta: `${notices.length} Notices`,
-      desc: 'Public circulars, meeting schedules, and official government links.',
-    },
-  ];
-
   return (
-    <div className="flex flex-col">
-      {/* Compact Hero Banner */}
-      <section className="bg-light-primary text-light-on-primary">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="lg:col-span-7 flex flex-col gap-3.5">
-            <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full bg-accent text-on-accent text-[11px] font-semibold">
-              <BadgeCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                {lang === 'mr' ? 'अधिकृत ग्रामपंचायत संकेतस्थळ' : 'Official Gram Panchayat Portal'}
-              </span>
-            </div>
+    <div className="bg-light-surface text-light-on-surface">
+      {/* 1. Open Editorial Hero */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-12 lg:pt-20 lg:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 flex flex-col gap-5">
+            <p className="hero-stagger-1 text-[13px] font-medium text-light-secondary">
+              {isMr ? 'तालुका भिवंडी, जिल्हा ठाणे' : 'Taluka Bhiwandi, District Thane'}
+            </p>
 
-            <h1 className="font-display text-[22px] sm:text-[26px] lg:text-[30px] leading-[1.3] font-bold tracking-[-0.01em] text-light-on-primary text-balance">
-              {lang === 'en' ? content.heroHeadingEn : content.heroHeadingMr}
+            <h1 className="hero-stagger-2 font-display text-[32px] sm:text-[40px] lg:text-[46px] leading-[1.16] font-bold tracking-[-0.025em] text-light-primary text-balance">
+              {isMr ? content.heroHeadingMr : content.heroHeadingEn}
             </h1>
 
-            <div className="flex flex-col gap-1.5 max-w-[62ch]">
-              {showMr && (
-                <p className="text-[13px] sm:text-[14px] leading-relaxed text-light-primary-container">
-                  {content.heroSubtitleMr}
-                </p>
-              )}
-              {showEn && (
-                <p className="text-[13px] leading-relaxed text-light-primary-container/90">
-                  {content.heroSubtitleEn}
-                </p>
-              )}
-            </div>
+            <p className="hero-stagger-3 text-[16px] leading-[1.68] text-light-on-surface-variant max-w-[46ch]">
+              {isMr ? content.heroSubtitleMr : content.heroSubtitleEn}
+            </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="hero-stagger-4 flex flex-wrap items-center gap-5 pt-2">
               <button
                 type="button"
                 onClick={() => onOpenServicesTab('certificates')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[7px] bg-accent text-on-accent text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-2 px-5 py-3 rounded-[7px] bg-light-primary text-light-on-primary text-[14px] font-semibold hover:bg-light-secondary cursor-pointer whitespace-nowrap"
               >
-                <FileText className="w-4 h-4" aria-hidden="true" />
-                <span>{lang === 'mr' ? 'नागरी सेवा' : 'Citizen Services'}</span>
+                <span>{isMr ? 'नागरी सेवा पहा' : 'Citizen Services'}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('profile')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[7px] bg-light-secondary text-light-on-secondary border border-light-primary-container/50 text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                className="btn-tactile text-[14px] font-semibold text-light-primary underline underline-offset-4 decoration-light-outline-variant hover:decoration-light-primary cursor-pointer whitespace-nowrap"
               >
-                <BarChart3 className="w-4 h-4" aria-hidden="true" />
-                <span>{lang === 'mr' ? 'गाव माहिती' : 'Village Profile'}</span>
+                {isMr ? 'गाव माहिती' : 'Village Profile'}
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-[12px] overflow-hidden border border-accent/80 bg-light-surface shadow-md">
+          <figure className="lg:col-span-6 hero-media-enter flex flex-col gap-3">
+            <div className="group overflow-hidden rounded-[8px] bg-light-surface-container aspect-[4/3]">
               <SafeImage
                 src={VILLAGE_IMAGES.hero}
                 alt="Katai Gram Panchayat Office Building"
-                className="w-full h-44 sm:h-52 lg:h-56 object-cover"
+                className="img-zoom w-full h-full object-cover"
                 fallbackLabel="Katai Gram Panchayat Office"
               />
-              <div className="px-3.5 py-2.5 bg-light-surface text-light-on-surface flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-light-primary truncate">
-                    ग्रामपंचायत कार्यालय, कटाई
-                  </p>
-                  <p className="text-[11px] text-light-on-surface-variant tabular-nums">
-                    Tal. Bhiwandi, Dist. Thane · PIN {content.pinCode}
-                  </p>
-                </div>
-                <span className="text-[11px] font-mono font-medium text-light-primary shrink-0">
-                  LGD {content.gpCode}
-                </span>
-              </div>
             </div>
+            <figcaption className="flex items-center justify-between gap-4 text-[13px] text-light-outline">
+              <span>
+                {isMr ? 'ग्रामपंचायत कार्यालय, कटाई' : 'Katai Gram Panchayat Office'}
+              </span>
+              <span className="font-mono text-[12px] tabular-nums shrink-0">
+                PIN {content.pinCode}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+
+        {/* Quiet Unboxed Key Figures Row */}
+        <dl className="mt-12 lg:mt-16 pt-8 border-t border-light-outline-variant grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
+          {keyFacts.map((fact) => (
+            <div key={fact.label} className="flex flex-col gap-1">
+              <dt className="text-[13px] text-light-outline">{fact.label}</dt>
+              <dd className="text-[20px] sm:text-[22px] font-semibold text-light-primary tabular-nums leading-snug">
+                {fact.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* 2. Welcome & Key Office Info (No Nested Cards) */}
+      <section className="border-t border-light-outline-variant bg-light-surface-container-low">
+        <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            <h2 className="font-headline text-[24px] sm:text-[28px] font-bold text-light-primary tracking-[-0.015em]">
+              {isMr ? content.welcomeHeadingMr : content.welcomeHeadingEn}
+            </h2>
+            <p className="text-[16px] leading-[1.75] text-light-on-surface-variant max-w-[58ch]">
+              {isMr ? content.welcomeBodyMr : content.welcomeBodyEn}
+            </p>
           </div>
-        </div>
-      </section>
 
-      {/* Compact Quick Statistics Strip */}
-      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 mt-4 lg:-mt-5 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
-          <article className="bg-light-surface border border-light-outline-variant rounded-[10px] p-3.5 flex flex-col gap-1 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-light-on-surface-variant">
-                Population (2011)
-              </span>
-              <Users className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
-            </div>
-            <p className="font-headline text-[16px] sm:text-[17px] font-bold text-light-primary tabular-nums">
-              {stats.totalPopulation}
-            </p>
-            <p className="text-[11px] text-light-outline tabular-nums">
-              M: {stats.maleCount} · F: {stats.femaleCount}
-            </p>
-          </article>
-
-          <article className="bg-light-surface border border-light-outline-variant rounded-[10px] p-3.5 flex flex-col gap-1 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-light-on-surface-variant">
-                Households &amp; Wards
-              </span>
-              <Building2 className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
-            </div>
-            <p className="font-headline text-[15px] sm:text-[16px] font-bold text-light-primary tabular-nums">
-              {stats.householdsAndWards}
-            </p>
-            <p className="text-[11px] text-light-outline">Census 2011 baseline</p>
-          </article>
-
-          <article className="bg-light-surface border border-light-outline-variant rounded-[10px] p-3.5 flex flex-col gap-1 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-light-on-surface-variant">
-                Public Schools
-              </span>
-              <GraduationCap className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
-            </div>
-            <p className="font-headline text-[15px] sm:text-[16px] font-bold text-light-primary">
-              {stats.schoolsAndAnganwadi}
-            </p>
-            <p className="text-[11px] text-light-outline">UDISE 27210107601</p>
-          </article>
-
-          <article className="bg-light-surface border border-light-outline-variant rounded-[10px] p-3.5 flex flex-col gap-1 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-light-on-surface-variant">
-                Total Area
-              </span>
-              <MapIcon className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
-            </div>
-            <p className="font-headline text-[15px] sm:text-[16px] font-bold text-light-primary tabular-nums">
-              {stats.totalArea}
-            </p>
-            <p className="text-[11px] text-light-outline">Literacy: 77.11%</p>
-          </article>
-        </div>
-      </section>
-
-      {/* Welcome & Leadership */}
-      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-[10px] p-5 flex flex-col justify-between gap-3">
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between gap-2 border-b border-light-outline-variant pb-2.5">
-                <h2 className="font-headline text-[17px] font-bold text-light-primary">
-                  {lang === 'mr' ? content.welcomeHeadingMr : content.welcomeHeadingEn}
-                </h2>
-                <span className="text-[11px] font-mono text-light-secondary">
-                  FY {content.financialYear}
-                </span>
+          <div className="lg:col-span-5 flex flex-col">
+            <dl className="divide-y divide-light-outline-variant border-y border-light-outline-variant">
+              <div className="py-3.5 flex items-baseline justify-between gap-4">
+                <dt className="text-[13px] text-light-outline shrink-0">
+                  {isMr ? 'सरपंच' : 'Sarpanch'}
+                </dt>
+                <dd className="text-[14px] font-medium text-light-on-surface text-right truncate">
+                  {sarpanch?.name || '—'}
+                </dd>
               </div>
-              {showMr && (
-                <p className="text-[13px] leading-relaxed text-light-on-surface">
-                  {content.welcomeBodyMr}
-                </p>
-              )}
-              {showEn && (
-                <p className="text-[13px] leading-relaxed text-light-on-surface-variant">
-                  {content.welcomeBodyEn}
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <div className="px-3 py-2 rounded-[7px] bg-light-surface-container-low border border-light-outline-variant">
-                <p className="text-[11px] text-light-on-surface-variant">Gram Sabha</p>
-                <p className="text-[12px] font-semibold text-light-primary mt-0.5 tabular-nums">
+              <div className="py-3.5 flex items-baseline justify-between gap-4">
+                <dt className="text-[13px] text-light-outline shrink-0">
+                  {isMr ? 'ग्रामसेवक' : 'Gramsevak'}
+                </dt>
+                <dd className="text-[14px] font-medium text-light-on-surface text-right truncate">
+                  {gramsevak?.name || '—'}
+                </dd>
+              </div>
+              <div className="py-3.5 flex items-baseline justify-between gap-4">
+                <dt className="text-[13px] text-light-outline shrink-0">
+                  {isMr ? 'पुढील ग्रामसभा' : 'Gram Sabha'}
+                </dt>
+                <dd className="text-[14px] font-medium text-light-on-surface text-right tabular-nums">
                   {content.nextGramSabha}
-                </p>
+                </dd>
               </div>
-              <div className="px-3 py-2 rounded-[7px] bg-light-surface-container-low border border-light-outline-variant">
-                <p className="text-[11px] text-light-on-surface-variant">Office Hours</p>
-                <p className="text-[12px] font-semibold text-light-primary mt-0.5 tabular-nums">
+              <div className="py-3.5 flex items-baseline justify-between gap-4">
+                <dt className="text-[13px] text-light-outline shrink-0">
+                  {isMr ? 'कार्यालय वेळ' : 'Office Hours'}
+                </dt>
+                <dd className="text-[14px] font-medium text-light-on-surface text-right tabular-nums">
                   {content.officeHours}
-                </p>
+                </dd>
               </div>
-            </div>
+            </dl>
+            <button
+              type="button"
+              onClick={() => onNavigate('profile')}
+              className="btn-tactile mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-light-secondary hover:text-light-primary self-start cursor-pointer group"
+            >
+              <span>{isMr ? 'सर्व सदस्य व प्रभाग पहा' : 'View Members & Wards'}</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
           </div>
-
-          <div className="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-[10px] p-5 flex flex-col justify-between gap-3">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between border-b border-light-outline-variant pb-2.5">
-                <h2 className="font-headline text-[17px] font-bold text-light-primary">
-                  {lang === 'mr' ? 'पदाधिकारी' : 'Leadership'}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('profile')}
-                  className="text-[12px] font-semibold text-light-secondary hover:underline cursor-pointer"
-                >
-                  View All
-                </button>
-              </div>
-
-              {sarpanch && (
-                <div className="flex items-center gap-3.5">
-                  {sarpanch.hasPortrait ? (
-                    <SafeImage
-                      src={VILLAGE_IMAGES.sarpanch}
-                      alt={`${sarpanch.name} — Hon. Sarpanch`}
-                      className="w-16 h-16 rounded-[10px] object-cover border border-light-outline-variant shrink-0"
-                      fallbackLabel="Sarpanch"
-                    />
-                  ) : (
-                    <div
-                      className="w-16 h-16 rounded-[10px] bg-light-surface-container border border-dashed border-light-outline flex items-center justify-center shrink-0 text-[10px] font-semibold text-light-on-surface-variant text-center px-1"
-                      aria-label="Official Sarpanch photo pending"
-                    >
-                      Photo Pending
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-light-secondary">
-                      Hon. Sarpanch • सरपंच
-                    </span>
-                    <p className="text-[14px] font-semibold text-light-on-surface truncate">
-                      {sarpanch.name}
-                    </p>
-                    <p className="text-[12px] text-light-on-surface-variant tabular-nums">
-                      {sarpanch.contact}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-light-outline-variant">
-              <div className="px-3 py-2 rounded-[7px] bg-light-surface-container-low">
-                <p className="text-[11px] text-light-secondary">Deputy Sarpanch</p>
-                <p className="text-[12px] font-semibold text-light-on-surface mt-0.5 truncate">
-                  {deputy ? deputy.name : '—'}
-                </p>
-              </div>
-              <div className="px-3 py-2 rounded-[7px] bg-light-surface-container-low">
-                <p className="text-[11px] text-light-secondary">Gramsevak</p>
-                <p className="text-[12px] font-semibold text-light-on-surface mt-0.5 truncate">
-                  {gramsevak ? gramsevak.name : '—'}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Citizen Services Shortcuts */}
-      <section className="bg-light-surface border-y border-light-outline-variant py-7 sm:py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="font-headline text-[17px] font-bold text-light-primary">
-                {lang === 'mr' ? 'नागरी सेवा' : 'Citizen Services'}
-              </h2>
-              <p className="text-[12px] text-light-on-surface-variant mt-0.5">
-                Quick access to certificates, blank forms, and RTI information.
-              </p>
-            </div>
+      {/* 3. Citizen Services — Clean Hairline Rows */}
+      <section className="border-t border-light-outline-variant bg-light-surface">
+        <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <h2 className="font-headline text-[24px] sm:text-[28px] font-bold text-light-primary tracking-[-0.015em]">
+              {isMr ? 'नागरी सेवा' : 'Citizen Services'}
+            </h2>
             <button
               type="button"
               onClick={() => onOpenServicesTab('certificates')}
-              className="inline-flex items-center gap-1 text-[12px] font-semibold text-light-secondary hover:underline whitespace-nowrap cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 text-[14px] font-semibold text-light-secondary hover:text-light-primary cursor-pointer group whitespace-nowrap"
             >
-              <span>All Services</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isMr ? 'सर्व सेवा' : 'All Services'}</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
-            {serviceCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <article
-                  key={card.id}
-                  onClick={() => onOpenServicesTab(card.tab)}
+          <div className="divide-y divide-light-outline-variant border-y border-light-outline-variant">
+            {services.map((srv) => (
+              <button
+                key={srv.id}
+                type="button"
+                onClick={() => onOpenServicesTab(srv.tab)}
+                className="group w-full py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left transition-colors hover:bg-light-surface-container-low/70 px-2 -mx-2 rounded-[6px] cursor-pointer"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="text-[18px] font-semibold text-light-on-surface group-hover:text-light-primary transition-colors">
+                    {srv.title}
+                  </span>
+                  <span className="text-[15px] text-light-on-surface-variant">{srv.desc}</span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-light-secondary group-hover:text-light-primary shrink-0">
+                  <span>{isMr ? 'उघडा' : 'Open'}</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 4. Village Works — Clean Photography Grid */}
+      {featuredWorks.length > 0 && (
+        <section className="border-t border-light-outline-variant bg-light-surface-container-low">
+          <Reveal className="max-w-6xl mx-auto px-5 sm:px-8 py-14 lg:py-20">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <h2 className="font-headline text-[24px] sm:text-[28px] font-bold text-light-primary tracking-[-0.015em]">
+                {isMr ? 'विकास कामे' : 'Village Works'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('finances')}
+                className="btn-tactile inline-flex items-center gap-1.5 text-[14px] font-semibold text-light-secondary hover:text-light-primary cursor-pointer group whitespace-nowrap"
+              >
+                <span>{isMr ? 'सर्व कामे पहा' : 'View All Works'}</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              {featuredWorks.map((work) => (
+                <figure
+                  key={work.id}
+                  onClick={() => onNavigate('finances')}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      onOpenServicesTab(card.tab);
+                      onNavigate('finances');
                     }
                   }}
-                  className="bg-light-surface-container-low border border-light-outline-variant rounded-[10px] p-4 flex flex-col justify-between gap-3 hover:border-light-secondary transition-colors cursor-pointer group"
+                  className="group flex flex-col gap-3 cursor-pointer"
                 >
-                  <Icon className="w-5 h-5 text-light-primary" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-[14px] font-semibold text-light-on-surface group-hover:text-light-primary">
-                      {card.title}
-                    </h3>
-                    <p className="text-[12px] text-light-on-surface-variant mt-0.5">{card.desc}</p>
+                  <div className="overflow-hidden rounded-[8px] aspect-[16/10] bg-light-surface-container">
+                    <SafeImage
+                      src={work.imageUrl}
+                      alt={work.imageAlt}
+                      className="img-zoom w-full h-full object-cover"
+                      fallbackLabel={work.titleEn}
+                    />
                   </div>
-                  <span className="text-[11px] font-semibold text-light-secondary inline-flex items-center gap-0.5">
-                    Open
-                    <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Explore Dedicated Portal Pages */}
-      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-8 flex flex-col gap-4">
-        <h2 className="font-headline text-[17px] font-bold text-light-primary">
-          {lang === 'mr' ? 'इतर विभाग' : 'Explore Portal Sections'}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-          {portalSections.map((sec) => {
-            const Icon = sec.icon;
-            return (
-              <article
-                key={sec.page}
-                onClick={() => onNavigate(sec.page)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onNavigate(sec.page);
-                  }
-                }}
-                className="bg-light-surface border border-light-outline-variant rounded-[10px] p-4 flex flex-col justify-between gap-3 hover:border-light-secondary transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Icon className="w-5 h-5 text-light-primary" aria-hidden="true" />
-                  <span className="font-mono text-[11px] text-light-outline tabular-nums">
-                    {sec.meta}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-[14px] font-semibold text-light-on-surface group-hover:text-light-primary">
-                    {sec.title}
-                  </h3>
-                  <p className="text-[12px] text-light-on-surface-variant mt-0.5 leading-relaxed">
-                    {sec.desc}
-                  </p>
-                </div>
-                <span className="text-[11px] font-semibold text-light-secondary inline-flex items-center gap-0.5">
-                  View Page
-                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </span>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+                  <figcaption className="flex flex-col gap-1">
+                    <p className="text-[16px] font-semibold text-light-on-surface group-hover:text-light-primary transition-colors leading-snug">
+                      {isMr ? work.titleMr : work.titleEn}
+                    </p>
+                    <p className="text-[13px] text-light-outline">
+                      {work.status} · {work.category}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </Reveal>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
   Briefcase,
+  Database,
+  Download,
   ExternalLink,
   Images,
   Inbox,
@@ -12,6 +14,7 @@ import {
   Menu,
   Phone,
   ShieldCheck,
+  Upload,
   UserCheck,
   Users,
   X,
@@ -19,6 +22,7 @@ import {
 import { CommunityManagerPanel } from '../components/cms/CommunityManagerPanel';
 import { NoticesApplicationsPanel } from '../components/cms/NoticesApplicationsPanel';
 import { RecordsEditor } from '../components/cms/RecordsEditor';
+import { BackendMode, exportPortalBackup, importPortalBackup } from '../utils/api';
 import {
   AdminUser,
   ApplicationStatus,
@@ -48,7 +52,7 @@ interface AdminCmsPageProps {
   state: PortalState;
   adminUser: AdminUser;
   adminToken: string;
-  backendMode: 'supabase' | 'preview';
+  backendMode: BackendMode;
   onExitToPortal: () => void;
   onSignOut: () => void;
   onNotify: (msg: string, type?: 'success' | 'info') => void;
@@ -72,6 +76,7 @@ interface AdminCmsPageProps {
   onAddGalleryItem: (item: Omit<GalleryItem, 'id'>) => void;
   onUpdateGalleryItem: (item: GalleryItem) => void;
   onDeleteGalleryItem: (id: string) => void;
+  onRefreshData?: () => Promise<void>;
 }
 
 const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = {
@@ -137,14 +142,57 @@ export function AdminCmsPage({
   onAddGalleryItem,
   onUpdateGalleryItem,
   onDeleteGalleryItem,
+  onRefreshData,
 }: AdminCmsPageProps) {
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [contentDraft, setContentDraft] = useState<SiteContent>(state.content);
+  const [exportingBackup, setExportingBackup] = useState(false);
+  const [importingBackup, setImportingBackup] = useState(false);
 
   useEffect(() => {
     setContentDraft(state.content);
   }, [state.content]);
+
+  const handleExportBackup = async () => {
+    setExportingBackup(true);
+    try {
+      const backup = await exportPortalBackup(adminToken);
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `katai-gp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      onNotify('Backup downloaded as JSON.');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Backup export failed.', 'info');
+    } finally {
+      setExportingBackup(false);
+    }
+  };
+
+  const handleImportBackupFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportingBackup(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as unknown;
+      const result = await importPortalBackup(adminToken, parsed);
+      const totalImported = Object.values(result.counts || {}).reduce((sum, n) => sum + n, 0);
+      await onRefreshData?.();
+      onNotify(`Backup imported (${totalImported} records updated).`);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Backup import failed.', 'info');
+    } finally {
+      setImportingBackup(false);
+    }
+  };
 
   const openRequestsCount = state.applications.filter(
     (a) => a.status === 'Submitted' || a.status === 'Under Review'
@@ -393,10 +441,9 @@ export function AdminCmsPage({
         <main className="flex-1 p-4 sm:p-7 max-w-5xl w-full flex flex-col gap-5">
           {backendMode === 'preview' && (
             <div className="p-3.5 rounded-[10px] bg-accent-container border border-accent/60 text-on-accent-container text-[12px] leading-relaxed">
-              Preview storage mode is active. Add{' '}
-              <span className="font-mono font-semibold">SUPABASE_URL</span> and{' '}
-              <span className="font-mono font-semibold">SUPABASE_ANON_KEY</span> to save records
-              permanently in Supabase.
+              Preview storage mode is active. Add <span className="font-mono font-semibold">MONGODB_URI</span>{' '}
+              (for MongoDB Atlas free tier) or <span className="font-mono font-semibold">SUPABASE_URL</span> &amp;{' '}
+              <span className="font-mono font-semibold">SUPABASE_ANON_KEY</span> to save records permanently.
             </div>
           )}
 
@@ -474,6 +521,54 @@ export function AdminCmsPage({
                     </button>
                   );
                 })}
+              </section>
+
+              <section className="bg-light-surface border border-light-outline-variant rounded-[10px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-[8px] bg-light-surface-container text-light-primary flex items-center justify-center shrink-0">
+                    <Database className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="text-[13px] font-semibold text-light-primary">
+                      Database Backup
+                      <span className="ml-2 text-[11px] font-normal text-light-on-surface-variant">
+                        •{' '}
+                        {backendMode === 'mongodb'
+                          ? 'MongoDB Atlas'
+                          : backendMode === 'supabase'
+                            ? 'Supabase'
+                            : 'Preview mode'}
+                      </span>
+                    </h2>
+                    <p className="text-[12px] text-light-on-surface-variant mt-0.5 leading-relaxed">
+                      Download or restore a full JSON backup of portal records and Cloudinary image links.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={exportingBackup}
+                    onClick={() => void handleExportBackup()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-light-primary text-light-primary text-[12px] font-semibold hover:bg-light-surface-container cursor-pointer disabled:opacity-60"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{exportingBackup ? 'Exporting...' : 'Export Backup (JSON)'}</span>
+                  </button>
+                  {backendMode !== 'supabase' && (
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-light-primary text-light-on-primary text-[12px] font-semibold hover:opacity-90 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{importingBackup ? 'Importing...' : 'Import Backup (JSON)'}</span>
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        disabled={importingBackup}
+                        onChange={(e) => void handleImportBackupFile(e)}
+                        className="sr-only"
+                      />
+                    </label>
+                  )}
+                </div>
               </section>
             </div>
           )}
@@ -594,6 +689,7 @@ export function AdminCmsPage({
               onUpdateGalleryItem={onUpdateGalleryItem}
               onDeleteGalleryItem={onDeleteGalleryItem}
               onNotify={onNotify}
+              onMigrated={onRefreshData}
             />
           )}
 

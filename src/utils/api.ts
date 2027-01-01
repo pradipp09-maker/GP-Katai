@@ -4,8 +4,10 @@ import {
   PortalState,
 } from '../data/types';
 
+export type BackendMode = 'mongodb' | 'supabase' | 'preview';
+
 export interface AuthStatusResponse {
-  mode: 'supabase' | 'preview';
+  mode: BackendMode;
   previewClaimed: boolean;
 }
 
@@ -31,7 +33,7 @@ export async function setupPreviewAdmin(
   email: string,
   password: string,
   displayName?: string
-): Promise<{ token: string; user: AdminUser; mode: 'preview' }> {
+): Promise<{ token: string; user: AdminUser; mode: BackendMode }> {
   const res = await fetch('/api/auth/setup-preview', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -43,7 +45,7 @@ export async function setupPreviewAdmin(
 export async function loginAdmin(
   email: string,
   password: string
-): Promise<{ token: string; user: AdminUser; mode: 'supabase' | 'preview' }> {
+): Promise<{ token: string; user: AdminUser; mode: BackendMode }> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -60,7 +62,7 @@ export async function logoutAdmin(token: string): Promise<void> {
 }
 
 export async function fetchPublicPortal(): Promise<{
-  mode: 'supabase' | 'preview';
+  mode: BackendMode;
   data: PortalState;
 }> {
   const res = await fetch('/api/portal');
@@ -103,7 +105,7 @@ export async function submitCitizenGrievance(payload: {
 }
 
 export async function fetchAdminOverview(token: string): Promise<{
-  mode: 'supabase' | 'preview';
+  mode: BackendMode;
   user: AdminUser;
   data: PortalState;
 }> {
@@ -195,11 +197,75 @@ export async function adminResetPreview(token: string): Promise<{ ok: boolean; d
   return parseJson(res);
 }
 
+export interface StorageStatusResponse {
+  cloudinaryConfigured: boolean;
+  cloudinaryMode?: 'unsigned' | 'signed' | 'none';
+  mongoDbConfigured?: boolean;
+  supabaseDbConfigured?: boolean;
+  supabaseStorageConfigured: boolean;
+  supabaseBucket: string;
+  localUploadCount: number;
+  unmigratedDbCount: number;
+}
+
+export interface MigrationResult {
+  uploadedCount: number;
+  updatedGalleryCount: number;
+  updatedWorksCount: number;
+  skippedCount: number;
+  failed: { url: string; reason: string }[];
+}
+
+export async function fetchAdminStorageStatus(token: string): Promise<StorageStatusResponse> {
+  const res = await fetch('/api/admin/storage/status', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return parseJson(res);
+}
+
+export async function migrateImagesToCloudinary(token: string): Promise<MigrationResult> {
+  const res = await fetch('/api/admin/storage/migrate-images', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return parseJson(res);
+}
+
+export async function exportPortalBackup(
+  token: string
+): Promise<{ exportedAt: string; mode: BackendMode; data: PortalState }> {
+  const res = await fetch('/api/admin/export-data', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return parseJson(res);
+}
+
+export async function importPortalBackup(
+  token: string,
+  payload: unknown
+): Promise<{ ok: boolean; mode: BackendMode; counts: Record<string, number> }> {
+  const res = await fetch('/api/admin/import-data', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  return parseJson(res);
+}
+
 export async function adminUploadFile(
   token: string,
   kind: 'image' | 'document',
   file: File
-): Promise<{ url: string; filename: string; mimeType: string; size: number }> {
+): Promise<{
+  url: string;
+  provider?: 'cloudinary' | 'supabase' | 'local';
+  filename: string;
+  mimeType: string;
+  size: number;
+}> {
   const dataBase64 = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {

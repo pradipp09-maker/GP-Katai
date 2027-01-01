@@ -422,6 +422,44 @@ $$;
 grant execute on function public.track_citizen_request(text) to anon, authenticated;
 
 -- =============================================================================
+-- 9. Supabase Storage Bucket for Official Documents & Text Files
+-- =============================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'gp-documents',
+  'gp-documents',
+  true,
+  15728640,
+  array[
+    'application/pdf',
+    'text/plain',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+  ]
+)
+on conflict (id) do nothing;
+
+drop policy if exists "Public read gp-documents" on storage.objects;
+drop policy if exists "Admins upload gp-documents" on storage.objects;
+drop policy if exists "Admins update gp-documents" on storage.objects;
+drop policy if exists "Admins delete gp-documents" on storage.objects;
+
+create policy "Public read gp-documents" on storage.objects
+  for select using (bucket_id = 'gp-documents');
+
+create policy "Admins upload gp-documents" on storage.objects
+  for insert with check (bucket_id = 'gp-documents' and public.is_gp_admin());
+
+create policy "Admins update gp-documents" on storage.objects
+  for update using (bucket_id = 'gp-documents' and public.is_gp_admin());
+
+create policy "Admins delete gp-documents" on storage.objects
+  for delete using (bucket_id = 'gp-documents' and public.is_gp_admin());
+
+-- =============================================================================
 -- After creating your admin user in Authentication -> Users, grant CMS access:
 -- insert into public.admin_profiles (user_id, email, display_name, role)
 -- values ('<USER_UUID_HERE>', 'admin@yourdomain.gov.in', 'Gramsevak (Admin)', 'admin');

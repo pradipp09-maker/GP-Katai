@@ -51,11 +51,11 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  --font-display: "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-headline: "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-title: "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-body: "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-label: "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-headline: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-title: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --spacing-section: 48px;
@@ -70,6 +70,8 @@
     font-family: var(--font-body);
     background-color: var(--color-light-background);
     color: var(--color-light-on-background);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   button,
@@ -86,15 +88,240 @@
   }
 }
 
+/* ============================================================
+   Institutional Motion & Visual Polish (GPU-composited only)
+   ============================================================ */
+@keyframes pageFadeLift {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroImageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeLift 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tab-enter {
+  animation: tabFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-stagger-1 {
+  animation: heroRise 460ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+.hero-stagger-2 {
+  animation: heroRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+.hero-stagger-3 {
+  animation: heroRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.hero-stagger-4 {
+  animation: heroRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+}
+
+.hero-media-enter {
+  animation: heroImageReveal 650ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.modal-backdrop-enter {
+  animation: modalBackdropIn 200ms ease-out both;
+}
+
+.modal-panel-enter {
+  animation: modalPanelIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toast-enter {
+  animation: toastSlideUp 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.drawer-enter {
+  animation: drawerSlideDown 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Scroll-triggered reveals */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Calm, dignified institutional banner surface */
+.hero-canvas {
+  background-color: #12345a;
+}
+
+.hero-grid-overlay {
+  display: none;
+}
+
+/* Smooth tactile card elevation & hover */
+.card-lift {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(18, 52, 90, 0.16);
+}
+
+/* Subtle button press feedback */
+.btn-tactile {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease,
+              opacity 180ms ease,
+              box-shadow 180ms ease;
+}
+
+.btn-tactile:active {
+  transform: scale(0.98);
+}
+
+/* Cinematic slow image zoom inside overflow-hidden containers */
+.img-zoom {
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .img-zoom {
+  transform: scale(1.045);
+}
+
+/* Sliding underline for desktop navigation links */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link:hover::after,
+.nav-link-active::after {
+  transform: scaleX(1);
+}
+
+.nav-link-active::after {
+  background-color: var(--color-light-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

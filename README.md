@@ -1,20 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Katai Gram Panchayat — Digital Village Portal
 
-# Run and deploy your AI Studio app
+Official bilingual (Marathi + English) digital portal and Admin CMS for **Katai Gram Panchayat**, Taluka Bhiwandi, District Thane, Maharashtra.
 
-This contains everything you need to run your app locally.
+## Stack
+- **Frontend:** React 19, Vite, Tailwind CSS v4
+- **Backend:** Node.js + Express (`server.ts`)
+- **Database:** MongoDB Atlas (default when `MONGODB_URI` is set)
+- **Image Storage:** Cloudinary (unsigned upload preset or signed API credentials)
 
-View your app in AI Studio: https://ai.studio/apps/a6c19175-b6e6-4736-8bc7-eb0da76db021
+## Environment Variables
+Copy `.env.example` to `.env` (or configure secrets in your hosting dashboard):
 
-## Run Locally
+- `MONGODB_URI` — MongoDB Atlas connection string (ensure Network Access allows `0.0.0.0/0` for cloud hosting)
+- `MONGODB_DB_NAME` — Optional database name (defaults to `katai_gp`)
+- `CLOUDINARY_CLOUD_NAME` — Cloudinary cloud name
+- `CLOUDINARY_UPLOAD_PRESET` — Cloudinary unsigned upload preset
+- `CLOUDINARY_FOLDER` — Optional Cloudinary folder (defaults to `katai-gp`)
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` — Optional env-based admin credentials (otherwise created on first visit to `#admin`)
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Scripts
+- `npm run dev` — Start development server (Express + Vite middleware on port 3000)
+- `npm run build` — Build frontend bundle into `dist/`
+- `npm run start` — Start production server (`node server.ts`)
+- `npm run lint` — TypeScript check (`tsc --noEmit`)

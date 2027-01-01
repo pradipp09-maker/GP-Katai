@@ -1,7 +1,13 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
-import { Check, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
+import { Check, CloudUpload, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { GalleryCategory, GalleryItem, PortalState } from '../../data/types';
-import { adminUploadFile } from '../../utils/api';
+import {
+  adminUploadFile,
+  fetchAdminStorageStatus,
+  migrateImagesToCloudinary,
+  StorageStatusResponse,
+} from '../../utils/api';
+import { SafeImage } from '../SafeImage';
 
 interface CommunityManagerPanelProps {
   state: PortalState;
@@ -10,6 +16,7 @@ interface CommunityManagerPanelProps {
   onUpdateGalleryItem: (item: GalleryItem) => void;
   onDeleteGalleryItem: (id: string) => void;
   onNotify?: (msg: string, type?: 'success' | 'info') => void;
+  onMigrated?: () => Promise<void> | void;
 }
 
 const GALLERY_CATEGORIES: GalleryCategory[] = [
@@ -28,6 +35,7 @@ export function CommunityManagerPanel({
   onUpdateGalleryItem,
   onDeleteGalleryItem,
   onNotify,
+  onMigrated,
 }: CommunityManagerPanelProps) {
   const [galTitleEn, setGalTitleEn] = useState('');
   const [galCategory, setGalCategory] = useState<GalleryCategory>('Gram Sabha');
@@ -37,6 +45,42 @@ export function CommunityManagerPanel({
   const [uploadingEdit, setUploadingEdit] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [editingPhoto, setEditingPhoto] = useState<GalleryItem | null>(null);
+  const [storageStatus, setStorageStatus] = useState<StorageStatusResponse | null>(null);
+  const [migrating, setMigrating] = useState(false);
+
+  const loadStorageStatus = useCallback(async () => {
+    try {
+      const status = await fetchAdminStorageStatus(adminToken);
+      setStorageStatus(status);
+    } catch {
+      // Non-blocking status check
+    }
+  }, [adminToken]);
+
+  useEffect(() => {
+    void loadStorageStatus();
+  }, [loadStorageStatus, state.gallery.length]);
+
+  const handleMigrateImages = async () => {
+    setMigrating(true);
+    setUploadError('');
+    try {
+      const result = await migrateImagesToCloudinary(adminToken);
+      const summary = `Migrated ${result.uploadedCount} image(s) to Cloudinary (${result.updatedGalleryCount} gallery, ${result.updatedWorksCount} works updated).`;
+      onNotify?.(
+        result.failed.length > 0 ? `${summary} ${result.failed.length} failed.` : summary,
+        result.failed.length > 0 ? 'info' : 'success'
+      );
+      await loadStorageStatus();
+      await onMigrated?.();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Migration failed.';
+      setUploadError(message);
+      onNotify?.(message, 'info');
+    } finally {
+      setMigrating(false);
+    }
+  };
 
   const handleFileUpload = async (
     e: ChangeEvent<HTMLInputElement>,
@@ -58,7 +102,9 @@ export function CommunityManagerPanel({
       } else {
         setEditingPhoto((prev) => (prev ? { ...prev, imageUrl: uploaded.url } : null));
       }
-      onNotify?.(`Uploaded image: ${uploaded.filename}`);
+      const targetLabel = uploaded.provider === 'cloudinary' ? 'Cloudinary' : 'local storage';
+      onNotify?.(`Uploaded to ${targetLabel}: ${uploaded.filename}`);
+      await loadStorageStatus();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Image upload failed.';
       setUploadError(message);
@@ -111,6 +157,45 @@ export function CommunityManagerPanel({
           {state.gallery.length} Photos
         </span>
       </div>
+
+      {storageStatus && (
+        <div className="px-3.5 py-2.5 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="text-[12px] text-light-on-surface-variant leading-relaxed">
+            <span className="font-semibold text-light-primary">
+              Images:{' '}
+              {storageStatus.cloudinaryConfigured ? 'Cloudinary' : 'Local storage'}
+            </span>
+            {' · '}
+            <span className="font-semibold text-light-primary">
+              Database:{' '}
+              {storageStatus.mongoDbConfigured
+                ? 'MongoDB Atlas'
+                : storageStatus.supabaseDbConfigured
+                  ? 'Supabase'
+                  : 'Preview mode'}
+            </span>
+            {storageStatus.cloudinaryConfigured &&
+              (storageStatus.unmigratedDbCount > 0 || storageStatus.localUploadCount > 0) && (
+                <span className="block mt-0.5">
+                  {storageStatus.unmigratedDbCount} portal image(s) and{' '}
+                  {storageStatus.localUploadCount} uploaded file(s) ready to move to Cloudinary.
+                </span>
+              )}
+          </div>
+          {storageStatus.cloudinaryConfigured &&
+            (storageStatus.unmigratedDbCount > 0 || storageStatus.localUploadCount > 0) && (
+              <button
+                type="button"
+                disabled={migrating}
+                onClick={() => void handleMigrateImages()}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-light-primary text-light-on-primary text-[12px] font-semibold cursor-pointer shrink-0 disabled:opacity-60"
+              >
+                <CloudUpload className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{migrating ? 'Migrating...' : 'Send Existing Images to Cloudinary'}</span>
+              </button>
+            )}
+        </div>
+      )}
 
       {uploadError && (
         <div className="p-3 rounded-[8px] bg-light-error-container text-on-error-container text-[12px]">
@@ -219,10 +304,11 @@ export function CommunityManagerPanel({
                 className="p-3 rounded-[8px] bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <img
+                  <SafeImage
                     src={g.imageUrl}
                     alt={g.titleEn}
                     className="w-10 h-10 rounded-[6px] object-cover border border-light-outline-variant shrink-0 bg-light-surface-container"
+                    fallbackLabel=""
                   />
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-light-on-surface truncate">
@@ -323,10 +409,11 @@ export function CommunityManagerPanel({
 
         {galUrl && (
           <div className="flex items-center gap-3 pt-1">
-            <img
+            <SafeImage
               src={galUrl}
               alt="Preview"
               className="w-16 h-12 rounded-[6px] object-cover border border-light-outline-variant bg-light-surface"
+              fallbackLabel=""
             />
             <span className="text-[11px] font-mono text-light-on-surface-variant truncate">
               {galUrl}
